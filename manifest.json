@@ -1,0 +1,13 @@
+{
+  "background_color": "#686868",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "Mafia GodDeck",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "GodDeck",
+  "start_url": "/",
+  "theme_color": "#740000",
+  "id": "GodDeck007",
+  "description": "Ultimate companion for Mafia Game Moderators"
+}
