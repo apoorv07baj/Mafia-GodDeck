@@ -1,0 +1,3967 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#09090d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23180a10'/%3E%3Cstop offset='100%25' stop-color='%2309090d'/%3E%3C/linearGradient%3E%3ClinearGradient id='gold' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23fde68a'/%3E%3Cstop offset='100%25' stop-color='%23f59e0b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23bg)'/%3E%3Crect x='24' y='24' width='464' height='464' rx='94' fill='none' stroke='%23e11d48' stroke-width='10' stroke-opacity='0.55'/%3E%3Cg transform='rotate(-12 220 265)'%3E%3Crect x='132' y='118' width='176' height='256' rx='24' fill='%2312131a' stroke='%23475569' stroke-width='10'/%3E%3C/g%3E%3Cg transform='rotate(10 292 265)'%3E%3Crect x='204' y='118' width='176' height='256' rx='24' fill='%231f0a12' stroke='%23e11d48' stroke-width='12'/%3E%3Cpath d='M292 186c-22 26-44 44-44 68a24 24 0 0 0 40 18v24h-18v16h44v-16h-18v-24a24 24 0 0 0 40-18c0-24-22-42-44-68z' fill='%23fb7185'/%3E%3C/g%3E%3Cpath d='M104 378c84 36 220 36 304 0' stroke='url(%23gold)' stroke-width='20' stroke-linecap='round'/%3E%3Cpath d='M156 376l28-88c6-18 24-28 42-21l30 11 30-11c18-7 36 3 42 21l28 88' fill='%2309090d' stroke='url(%23gold)' stroke-width='15' stroke-linejoin='round'/%3E%3Cpath d='M170 338c54 16 118 16 172 0' stroke='%23e11d48' stroke-width='12' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <title>Mafia GodDeck // Moderator Companion</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+              serif: ['Georgia', 'Cambria', '"Times New Roman"', 'serif'],
+              mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+            },
+            colors: {
+              obsidian: '#09090d',
+              charcoal: '#12131a',
+              slateNoir: '#1b1d28',
+              crimson: {
+                DEFAULT: '#e11d48',
+                glow: 'rgba(225, 29, 72, 0.35)',
+              },
+              townBlue: {
+                DEFAULT: '#38bdf8',
+                glow: 'rgba(56, 189, 248, 0.35)',
+              },
+              healerGreen: {
+                DEFAULT: '#10b981',
+                glow: 'rgba(16, 185, 129, 0.35)',
+              },
+              jokerPurple: {
+                DEFAULT: '#c084fc',
+                gold: '#fbbf24',
+                glow: 'rgba(192, 132, 252, 0.35)',
+              },
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #09090d;
+      color: #f1f5f9;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(225, 29, 72, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 85% 90%, rgba(56, 189, 248, 0.08) 0%, transparent 40%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #09090d; }
+    ::-webkit-scrollbar-thumb { background: #272936; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3f4256; }
+
+    .noir-card {
+      background: linear-gradient(145deg, rgba(24, 26, 36, 0.92), rgba(14, 15, 22, 0.96));
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(12px);
+    }
+
+    .privacy-blurred {
+      filter: blur(8px);
+      user-select: none;
+      transition: filter 0.2s ease;
+    }
+    .privacy-unblurred {
+      filter: blur(0px);
+      transition: filter 0.15s ease;
+    }
+
+    .glow-mafia {
+      border-color: rgba(225, 29, 72, 0.5);
+      box-shadow: 0 0 20px rgba(225, 29, 72, 0.18);
+    }
+    .glow-town {
+      border-color: rgba(56, 189, 248, 0.5);
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.18);
+    }
+    .glow-healer {
+      border-color: rgba(16, 185, 129, 0.5);
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.18);
+    }
+    .glow-joker {
+      border-color: rgba(192, 132, 252, 0.55);
+      box-shadow: 0 0 22px rgba(192, 132, 252, 0.22);
+    }
+    .glow-villager {
+      border-color: rgba(148, 163, 184, 0.35);
+      box-shadow: 0 0 15px rgba(148, 163, 184, 0.1);
+    }
+
+    .sky-night {
+      background: linear-gradient(120deg, #070812 0%, #11152c 50%, #1c1024 100%);
+    }
+    .sky-day {
+      background: linear-gradient(120deg, #161b2e 0%, #262238 50%, #3a2328 100%);
+    }
+  </style>
+
+  <!-- Live Multiplayer Bridge -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    window.MafiaCloud = {
+      mode: 'https-relay',
+      ready: true,
+      user: null,
+      db: null,
+      appId: typeof __app_id !== 'undefined' ? __app_id : 'mafia-goddeck-live',
+      initPromise: null,
+      cachedRoom: null,
+
+      topicUrl(code, suffix = '') {
+        const clean = String(code || '').trim().toUpperCase();
+        return `https://ntfy.sh/mafia-goddeck-room-${clean}${suffix}`;
+      },
+
+      async init() {
+        if (this.initPromise) return this.initPromise;
+        this.initPromise = (async () => {
+          if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+            try {
+              const firebaseConfig = JSON.parse(__firebase_config);
+              const app = initializeApp(firebaseConfig);
+              const auth = getAuth(app);
+              this.db = getFirestore(app);
+
+              if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                this.user = cred.user;
+              } else {
+                const cred = await signInAnonymously(auth);
+                this.user = cred.user;
+              }
+              this.mode = 'firebase';
+              this.ready = true;
+              return true;
+            } catch (err) {
+              console.warn('Firebase fallback to HTTPS relay:', err);
+            }
+          }
+          this.mode = 'https-relay';
+          this.ready = true;
+          return true;
+        })();
+        return this.initPromise;
+      },
+
+      getRoomRef(code) {
+        return doc(this.db, 'artifacts', this.appId, 'public', 'data', 'rooms', String(code).trim().toUpperCase());
+      },
+
+      async publishRelayEvent(code, eventObj) {
+        const res = await fetch(this.topicUrl(code), {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'text/plain; charset=utf-8',
+            'Cache': 'yes'
+          },
+          body: JSON.stringify(eventObj)
+        });
+        if (!res.ok) throw new Error(`Relay HTTP ${res.status}`);
+      },
+
+      async fetchLatestRelayState(code) {
+        const url = this.topicUrl(code, `/json?poll=1&since=all&_t=${Date.now()}`);
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`Relay fetch HTTP ${res.status}`);
+        const text = await res.text();
+        if (!text.trim()) return null;
+
+        const lines = text.trim().split('\n');
+        let latestRoom = null;
+        const pendingJoins = [];
+        const viewedIds = new Set();
+
+        for (const line of lines) {
+          try {
+            const wrapper = JSON.parse(line);
+            if (wrapper.event !== 'message' || !wrapper.message) continue;
+            const msg = JSON.parse(wrapper.message);
+            if (msg.type === 'ROOM_STATE' && msg.data) {
+              latestRoom = msg.data;
+              pendingJoins.length = 0;
+            } else if (msg.type === 'PLAYER_JOIN' && msg.player) {
+              pendingJoins.push(msg.player);
+            } else if (msg.type === 'PLAYER_VIEWED' && msg.playerId) {
+              viewedIds.add(msg.playerId);
+            }
+          } catch (e) {}
+        }
+
+        if (latestRoom && Array.isArray(latestRoom.players)) {
+          for (const jp of pendingJoins) {
+            const idx = latestRoom.players.findIndex(p => p.name.toLowerCase() === jp.name.toLowerCase());
+            if (idx >= 0) {
+              latestRoom.players[idx].joinedOnline = true;
+            } else if (latestRoom.status === 'lobby') {
+              latestRoom.players.push(jp);
+              latestRoom.targetPlayerCount = Math.max(latestRoom.targetPlayerCount || 4, latestRoom.players.length);
+            }
+          }
+          if (viewedIds.size > 0) {
+            latestRoom.players = latestRoom.players.map(p =>
+              viewedIds.has(p.id) ? { ...p, viewedRole: true } : p
+            );
+          }
+        }
+
+        if (latestRoom) this.cachedRoom = latestRoom;
+        return latestRoom;
+      },
+
+      async createRoom(code, payload) {
+        await this.init();
+        if (this.mode === 'firebase') {
+          const ref = this.getRoomRef(code);
+          await setDoc(ref, {
+            ...payload,
+            hostUid: this.user.uid,
+            updatedAt: Date.now()
+          });
+          return ref;
+        }
+
+        const roomData = { ...payload, updatedAt: Date.now() };
+        this.cachedRoom = roomData;
+        await this.publishRelayEvent(code, { type: 'ROOM_STATE', data: roomData });
+        return true;
+      },
+
+      async getRoom(code) {
+        await this.init();
+        if (this.mode === 'firebase') {
+          const ref = this.getRoomRef(code);
+          const snap = await getDoc(ref);
+          return snap.exists() ? snap.data() : null;
+        }
+        let room = await this.fetchLatestRelayState(code);
+        if (!room) {
+          await new Promise(r => setTimeout(r, 600));
+          room = await this.fetchLatestRelayState(code);
+        }
+        return room;
+      },
+
+      async updateRoom(code, partial) {
+        await this.init();
+        if (this.mode === 'firebase') {
+          const ref = this.getRoomRef(code);
+          await updateDoc(ref, {
+            ...partial,
+            updatedAt: Date.now()
+          });
+          return;
+        }
+
+        if (state.room.isHost) {
+          const nextRoom = {
+            ...(this.cachedRoom || buildRoomSnapshotPayload()),
+            ...partial,
+            updatedAt: Date.now()
+          };
+          this.cachedRoom = nextRoom;
+          await this.publishRelayEvent(code, { type: 'ROOM_STATE', data: nextRoom });
+        } else if (partial.players && state.room.myPlayerId) {
+          const me = partial.players.find(p => p.id === state.room.myPlayerId);
+          if (me && me.viewedRole) {
+            await this.publishRelayEvent(code, { type: 'PLAYER_VIEWED', playerId: me.id });
+          } else if (me) {
+            await this.publishRelayEvent(code, { type: 'PLAYER_JOIN', player: me });
+          }
+        }
+      },
+
+      subscribeRoom(code, onData, onErr) {
+        let stopped = false;
+        let firebaseUnsub = () => {};
+        let pollTimer = null;
+
+        this.init().then(() => {
+          if (stopped) return;
+          if (this.mode === 'firebase') {
+            const ref = this.getRoomRef(code);
+            firebaseUnsub = onSnapshot(
+              ref,
+              (snap) => {
+                if (snap.exists()) onData(snap.data());
+                else if (onErr) onErr(new Error('Room closed or not found'));
+              },
+              (err) => {
+                if (onErr) onErr(err);
+              }
+            );
+            return;
+          }
+
+          const poll = async () => {
+            if (stopped) return;
+            try {
+              const latest = await this.fetchLatestRelayState(code);
+              if (latest && !stopped) {
+                onData(latest);
+              }
+            } catch (err) {}
+          };
+
+          poll();
+          pollTimer = setInterval(poll, 2000);
+        });
+
+        return () => {
+          stopped = true;
+          firebaseUnsub();
+          if (pollTimer) clearInterval(pollTimer);
+        };
+      }
+    };
+
+    window.MafiaCloud.init();
+  </script>
+</head>
+<body class="antialiased selection:bg-rose-500/30 selection:text-rose-200">
+
+  <!-- Toast / Non-Blocking Notification Banner -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs sm:max-w-sm pointer-events-none"></div>
+
+  <!-- Main Application Shell -->
+  <div id="app" class="max-w-6xl mx-auto px-4 py-5 sm:px-6 lg:px-8 pb-24">
+    <!-- Top Header -->
+    <header id="app-header" class="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-white/10">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="if(!state.room.code) { state.screen='home'; render(); }">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-600/30 via-slate-900 to-amber-500/20 border border-rose-500/40 flex items-center justify-center shadow-lg shadow-rose-950/50 overflow-hidden">
+          <svg class="w-8 h-8" viewBox="0 0 64 64" fill="none">
+            <rect x="14" y="10" width="24" height="34" rx="4" transform="rotate(-10 14 10)" fill="#12131a" stroke="#64748b" stroke-width="2"/>
+            <rect x="26" y="10" width="24" height="34" rx="4" transform="rotate(8 26 10)" fill="#270c16" stroke="#fb7185" stroke-width="2.2"/>
+            <path d="M38 19c-3.5 4.2-7 7.2-7 11a4 4 0 0 0 6.5 3v4h-3v2.5h7V37h-3v-4a4 4 0 0 0 6.5-3c0-3.8-3.5-6.8-7-11z" fill="#fb7185"/>
+            <path d="M11 49c12 5 30 5 42 0" stroke="#fbbf24" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M18 48.5l4-12c.8-2.4 3.2-3.6 5.6-2.8L32 35l4.4-1.3c2.4-.8 4.8.4 5.6 2.8l4 12" fill="#09090d" stroke="#fbbf24" stroke-width="2.2" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-serif text-xl sm:text-2xl font-bold tracking-wider text-white">MAFIA <span class="text-rose-500">GOD</span><span class="text-amber-400">DECK</span></h1>
+            <span class="hidden sm:inline-block text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/30">v11 Boss Entry</span>
+          </div>
+          <p class="text-xs text-slate-400">Live Mafia Moderator Command &amp; Deduction Engine</p>
+        </div>
+      </div>
+
+      <!-- Global Controls -->
+      <div class="flex items-center gap-2">
+        <button id="btn-night-music" onclick="toggleAmbientNightLoop()" title="Toggle Night Background Music" class="p-2.5 rounded-xl border transition flex items-center gap-1.5 text-xs font-bold ${state.ambientLoopActive ? 'bg-indigo-600 border-indigo-400 text-white shadow-lg shadow-indigo-950/60' : 'bg-indigo-500/15 border-indigo-500/40 hover:bg-indigo-500/25 text-indigo-200'}">
+          <span>🎵</span>
+          <span class="hidden sm:inline" id="night-music-label">Night Music</span>
+        </button>
+        <button id="btn-soundboard-modal" onclick="openSoundboardModal()" title="Open Moderator Soundboard" class="p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/40 hover:bg-amber-500/25 text-amber-200 transition flex items-center gap-1.5 text-xs font-bold shadow-lg shadow-amber-950/30">
+          <span>🎛️</span>
+          <span>Soundboard</span>
+        </button>
+        <button id="btn-sound-toggle" onclick="toggleSound()" title="Toggle Sound Effects" class="p-2.5 rounded-xl noir-card hover:bg-white/10 text-slate-300 transition flex items-center gap-1.5 text-xs font-medium">
+          <span id="sound-icon">🔊</span>
+          <span class="hidden sm:inline" id="sound-label">Audio On</span>
+        </button>
+        <button id="btn-rules-modal" onclick="openRulesModal()" class="p-2.5 rounded-xl noir-card hover:bg-white/10 text-slate-300 transition flex items-center gap-1.5 text-xs font-medium">
+          <span>📜</span>
+          <span class="hidden sm:inline">House Rules</span>
+        </button>
+        <button id="btn-reset-header" onclick="confirmNewGame()" class="hidden p-2.5 rounded-xl bg-rose-950/50 border border-rose-500/30 hover:bg-rose-900/60 text-rose-200 transition flex items-center gap-1.5 text-xs font-medium">
+          <span>↺</span>
+          <span>New Setup</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Dynamic Screen Container -->
+    <main id="screen-container"></main>
+  </div>
+
+  <!-- Modal Overlay Container -->
+  <div id="modal-backdrop" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div id="modal-content" class="w-full max-w-lg noir-card rounded-3xl p-6 border border-white/15 shadow-2xl transform transition-all"></div>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 1. ROLE DEFINITIONS & EMBLEM LIBRARY
+     *************************************************************************/
+    const ROLES = {
+      godfather: {
+        id: 'godfather',
+        name: 'Godfather',
+        faction: 'mafia',
+        alignmentLabel: 'Mafia Syndicate (Boss)',
+        colorClass: 'text-rose-400',
+        glowClass: 'glow-mafia',
+        bgBadge: 'bg-rose-500/15 text-rose-300 border-rose-500/40',
+        copScanResult: 'INNOCENT',
+        shortDesc: 'Leads the Mafia night hit. Appears INNOCENT to Cop investigations.',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full" fill="none">
+          <ellipse cx="32" cy="44" rx="26" ry="7" fill="#be123c" fill-opacity="0.35" stroke="#fb7185" stroke-width="2"/>
+          <path d="M16 42L21 20C22 16 26 15 32 18C38 15 42 16 43 20L48 42" fill="#1e1b24" stroke="#fb7185" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M18 35C25 38 39 38 46 35" stroke="#e11d48" stroke-width="3" stroke-linecap="round"/>
+        </svg>`
+      },
+      mafia: {
+        id: 'mafia',
+        name: 'Mafia',
+        faction: 'mafia',
+        alignmentLabel: 'Mafia Syndicate',
+        colorClass: 'text-rose-400',
+        glowClass: 'glow-mafia',
+        bgBadge: 'bg-rose-500/15 text-rose-300 border-rose-500/40',
+        copScanResult: 'MAFIA',
+        shortDesc: 'Eliminates one Town member each night with the Syndicate.',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full" fill="none">
+          <path d="M32 10L50 20V34C50 45 42 52 32 56C22 52 14 45 14 34V20L32 10Z" fill="#881337" fill-opacity="0.35" stroke="#f43f5e" stroke-width="2.2"/>
+          <path d="M23 28L29 31M41 28L35 31" stroke="#fda4af" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M25 42C29 39 35 39 39 42" stroke="#fda4af" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>`
+      },
+      terrorist: {
+        id: 'terrorist',
+        name: 'Terrorist',
+        faction: 'mafia',
+        alignmentLabel: 'Mafia-Aligned Bomber',
+        colorClass: 'text-orange-400',
+        glowClass: 'glow-mafia',
+        bgBadge: 'bg-orange-500/15 text-orange-300 border-orange-500/40',
+        copScanResult: 'MAFIA',
+        shortDesc: 'Plays with Mafia. Once per game during the Day, may reveal and detonate—eliminating themselves and 1 chosen player.',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full" fill="none">
+          <circle cx="30" cy="36" r="16" fill="#7c2d12" fill-opacity="0.45" stroke="#fb923c" stroke-width="2.2"/>
+          <path d="M39 22L45 15" stroke="#fdba74" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="48" cy="12" r="3" fill="#facc15"/>
+          <path d="M48 6V9M54 12H51M52 8L50 10" stroke="#fef08a" stroke-width="2" stroke-linecap="round"/>
+        </svg>`
+      },
+      cop: {
+        id: 'cop',
+        name: 'Cop',
+        faction: 'town',
+        alignmentLabel: 'Town Investigator',
+        colorClass: 'text-sky-400',
+        glowClass: 'glow-town',
+        bgBadge: 'bg-sky-500/15 text-sky-300 border-sky-500/40',
+        copScanResult: 'INNOCENT',
+        shortDesc: 'Investigates one player each night to learn if they are Mafia or Innocent (Godfather scans Innocent).',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full" fill="none">
+          <path d="M32 8L48 15L45 35C43 45 38 51 32 55C26 51 21 45 19 35L16 15L32 8Z" fill="#0369a1" fill-opacity="0.35" stroke="#38bdf8" stroke-width="2.2"/>
+          <polygon points="32,20 35,27 42,27 36,32 38,39 32,35 26,39 28,32 22,27 29,27" fill="#7dd3fc"/>
+        </svg>`
+      },
+      healer: {
+        id: 'healer',
+        name: 'Healer',
+        faction: 'town',
+        alignmentLabel: 'Town Protector',
+        colorClass: 'text-emerald-400',
+        glowClass: 'glow-healer',
+        bgBadge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40',
+        copScanResult: 'INNOCENT',
+        shortDesc: 'Protects one player each night from a Mafia attack. Cannot save the same person two nights in a row.',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full" fill="none">
+          <circle cx="32" cy="32" r="21" fill="#065f46" fill-opacity="0.35" stroke="#10b981" stroke-width="2.2"/>
+          <rect x="28" y="19" width="8" height="26" rx="2" fill="#6ee7b7"/>
+          <rect x="19" y="28" width="26" height="8" rx="2" fill="#6ee7b7"/>
+        </svg>`
+      },
+      joker: {
+        id: 'joker',
+        name: 'Joker',
+        faction: 'neutral',
+        alignmentLabel: 'Neutral Wildcard',
+        colorClass: 'text-purple-400',
+        glowClass: 'glow-joker',
+        bgBadge: 'bg-purple-500/15 text-purple-300 border-purple-500/40',
+        copScanResult: 'INNOCENT',
+        shortDesc: 'Wins immediately if the Town votes them out during the Day! Night kills do not grant a Joker win.',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full" fill="none">
+          <path d="M14 42L12 22L24 31L32 16L40 31L52 22L50 42H14Z" fill="#581c87" fill-opacity="0.45" stroke="#c084fc" stroke-width="2.2" stroke-linejoin="round"/>
+          <circle cx="12" cy="19" r="3" fill="#fbbf24"/>
+          <circle cx="32" cy="13" r="3.5" fill="#fbbf24"/>
+          <circle cx="52" cy="19" r="3" fill="#fbbf24"/>
+          <rect x="14" y="45" width="36" height="5" rx="2.5" fill="#c084fc"/>
+        </svg>`
+      },
+      villager: {
+        id: 'villager',
+        name: 'Villager',
+        faction: 'town',
+        alignmentLabel: 'Town Citizen',
+        colorClass: 'text-slate-200',
+        glowClass: 'glow-villager',
+        bgBadge: 'bg-slate-500/15 text-slate-300 border-slate-500/30',
+        copScanResult: 'INNOCENT',
+        shortDesc: 'Uses logic, social reads, and Day votes to uncover and eliminate the Mafia Syndicate.',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full" fill="none">
+          <circle cx="32" cy="23" r="10" fill="#334155" stroke="#94a3b8" stroke-width="2.2"/>
+          <path d="M16 50C16 40 23 35 32 35C41 35 48 40 48 50" fill="#1e293b" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>`
+      }
+    };
+
+    /*************************************************************************
+     * 2. APPLICATION STATE & STORAGE PERSISTENCE
+     *************************************************************************/
+    const STORAGE_KEY = 'noir_mafia_moderator_v7';
+
+    const DEFAULT_STATE = {
+      screen: 'home', // 'home' | 'join' | 'playerView' | 'setup' | 'reveal' | 'game'
+      playMode: 'liveRoom', // 'liveRoom' | 'godMode'
+      room: {
+        code: null,
+        isHost: false,
+        myPlayerId: null,
+        myPlayerName: '',
+        status: 'lobby',
+        syncStatus: 'idle',
+        lastSyncedAt: null
+      },
+      soundEnabled: true,
+      ambientLoopActive: false,
+      autoNightMusic: true,
+      targetPlayerCount: 10,
+      players: [
+        { id: 'p1', name: 'Aarav', role: null, alive: true, eliminatedBy: null, eliminatedRound: null, joinedOnline: false, viewedRole: false },
+        { id: 'p2', name: 'Riya', role: null, alive: true, eliminatedBy: null, eliminatedRound: null, joinedOnline: false, viewedRole: false },
+        { id: 'p3', name: 'Kabir', role: null, alive: true, eliminatedBy: null, eliminatedRound: null, joinedOnline: false, viewedRole: false },
+        { id: 'p4', name: 'Ananya', role: null, alive: true, eliminatedBy: null, eliminatedRound: null, joinedOnline: false, viewedRole: false },
+        { id: 'p5', name: 'Vikram', role: null, alive: true, eliminatedBy: null, eliminatedRound: null, joinedOnline: false, viewedRole: false },
+        { id: 'p6', name: 'Meera', role: null, alive: true, eliminatedBy: null, eliminatedRound: null, joinedOnline: false, viewedRole: false },
+        { id: 'p7', name: 'Rohan', role: null, alive: true, eliminatedBy: null, eliminatedRound: null, joinedOnline: false, viewedRole: false },
+        { id: 'p8', name: 'Tara', role: null, alive: true, eliminatedBy: null, eliminatedRound: null, joinedOnline: false, viewedRole: false },
+        { id: 'p9', name: 'Dev', role: null, alive: true, eliminatedBy: null, eliminatedRound: null, joinedOnline: false, viewedRole: false },
+        { id: 'p10', name: 'Naina', role: null, alive: true, eliminatedBy: null, eliminatedRound: null, joinedOnline: false, viewedRole: false }
+      ],
+      config: {
+        mafiaRuleMode: '1per5',
+        godfather: true,
+        terrorist: false,
+        mafiaCount: 1,
+        copCount: 1,
+        healer: true,
+        joker: true,
+        assignmentMode: 'auto',
+        preventConsecutiveHeal: true,
+        jokerEndsGame: true,
+      },
+      playerClient: {
+        cardRevealed: true
+      },
+      game: {
+        round: 1,
+        phase: 'night',
+        nightStep: 1,
+        nightActions: {
+          mafiaTargetId: null,
+          copInvestigations: [],
+          healerTargetId: null
+        },
+        lastHealedId: null,
+        terroristUsed: false,
+        morningReport: null,
+        masterRevealed: false,
+        logs: [],
+        winner: null
+      },
+      timer: {
+        durationSec: 180,
+        remainingSec: 180,
+        running: false
+      }
+    };
+
+    let state = loadState();
+    let timerInterval = null;
+    let roomUnsubscribe = null;
+
+    function loadState() {
+      try {
+        const raw = sessionStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const initial = structuredClone(DEFAULT_STATE);
+          enforceBalanceInState(initial);
+          return initial;
+        }
+        const parsed = JSON.parse(raw);
+        const merged = {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          ambientLoopActive: false,
+          room: { ...DEFAULT_STATE.room, ...(parsed.room || {}) },
+          config: { ...DEFAULT_STATE.config, ...(parsed.config || {}) },
+          game: { ...DEFAULT_STATE.game, ...(parsed.game || {}), masterRevealed: false },
+          timer: { ...DEFAULT_STATE.timer, ...(parsed.timer || {}), running: false }
+        };
+        if (!merged.targetPlayerCount || merged.targetPlayerCount < 4) {
+          merged.targetPlayerCount = Math.max(4, (merged.players || []).length || 8);
+        }
+        enforceBalanceInState(merged);
+        return merged;
+      } catch (e) {
+        const fallback = structuredClone(DEFAULT_STATE);
+        enforceBalanceInState(fallback);
+        return fallback;
+      }
+    }
+
+    function saveState() {
+      try {
+        const toSave = {
+          ...state,
+          ambientLoopActive: false,
+          game: { ...state.game, masterRevealed: false },
+          timer: { ...state.timer, running: false }
+        };
+        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+      } catch (e) {}
+      if (state.playMode === 'liveRoom' && state.room.isHost && state.room.code) {
+        pushHostRoomUpdate();
+      }
+    }
+
+    /*************************************************************************
+     * 2B. LIVE MULTIPLAYER ROOM SYNC ENGINE (HOST & PLAYER CLIENTS)
+     *************************************************************************/
+    function generateRoomCode() {
+      return String(Math.floor(1000 + Math.random() * 9000));
+    }
+
+    function getShareableRoomUrl(code) {
+      const hostedFallback = 'https://apoorv07baj.github.io/Mafia-GodDeck/';
+      try {
+        const isWebHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+        const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+        const base = (isWebHttp && !isLocal)
+          ? `${window.location.origin}${window.location.pathname}`
+          : hostedFallback;
+        const url = new URL(base);
+        url.searchParams.set('room', code);
+        return url.toString();
+      } catch (e) {
+        return `${hostedFallback}?room=${encodeURIComponent(code)}`;
+      }
+    }
+
+    function mountRoomQRCodes() {
+      if (!state.room.code) return;
+      const joinUrl = getShareableRoomUrl(state.room.code);
+      const targets = [
+        { id: 'room-qr-inline', size: 112 },
+        { id: 'room-qr-modal', size: 240 }
+      ];
+
+      targets.forEach(({ id, size }) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.innerHTML = '';
+        if (window.QRCode) {
+          new window.QRCode(el, {
+            text: joinUrl,
+            width: size,
+            height: size,
+            colorDark: '#09090d',
+            colorLight: '#ffffff',
+            correctLevel: window.QRCode.CorrectLevel.M
+          });
+        } else {
+          const img = document.createElement('img');
+          img.src = `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(joinUrl)}`;
+          img.alt = `Room ${state.room.code} QR Code`;
+          img.width = size;
+          img.height = size;
+          img.className = 'rounded-lg block';
+          el.appendChild(img);
+        }
+      });
+    }
+
+    function openRoomQrModal() {
+      if (!state.room.code) return;
+      const joinUrl = getShareableRoomUrl(state.room.code);
+      playTone('tap');
+      openModal(`
+        <div class="flex items-center justify-between mb-4 pb-3 border-b border-white/10">
+          <div>
+            <span class="text-[10px] font-mono uppercase tracking-widest text-rose-400">Instant Table Join</span>
+            <h3 class="font-serif text-lg font-bold text-white">Scan to Join Room ${escapeHtml(state.room.code)}</h3>
+          </div>
+          <button type="button" onclick="closeModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 text-sm font-bold">✕</button>
+        </div>
+        <div class="flex flex-col items-center text-center space-y-4">
+          <div class="p-4 rounded-3xl bg-white shadow-2xl border-4 border-rose-500/40">
+            <div id="room-qr-modal" class="flex items-center justify-center"></div>
+          </div>
+          <div>
+            <div class="text-[10px] font-mono uppercase tracking-widest text-slate-400">Or Enter Code Manually</div>
+            <div class="font-mono text-3xl font-bold tracking-[0.25em] text-white mt-0.5">${escapeHtml(state.room.code)}</div>
+          </div>
+          <p class="text-[11px] font-mono text-slate-400 break-all bg-black/40 px-3 py-2 rounded-xl border border-white/10 w-full">
+            ${escapeHtml(joinUrl)}
+          </p>
+          <div class="grid grid-cols-2 gap-2 w-full pt-1">
+            <button type="button" onclick="copyRoomInvite('${escapeHtml(state.room.code)}')" class="py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">
+              📋 Copy Link
+            </button>
+            <button type="button" onclick="closeModal()" class="py-3 rounded-xl bg-white/15 hover:bg-white/25 text-slate-200 text-xs font-bold">
+              Done
+            </button>
+          </div>
+        </div>
+      `);
+      mountRoomQRCodes();
+    }
+
+    function copyRoomInvite(code) {
+      const link = getShareableRoomUrl(code);
+      const text = `Join my Mafia GodDeck room!\nRoom Code: ${code}\nLink: ${link}`;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(`Copied Room ${code} invite link!`, 'success');
+      } catch (e) {
+        showToast(`Room Code: ${code}`, 'info');
+      }
+      ta.remove();
+    }
+
+    async function hostCreateLiveRoom() {
+      state.playMode = 'liveRoom';
+      state.room.syncStatus = 'connecting';
+      render();
+
+      const code = generateRoomCode();
+      state.players = [];
+      state.targetPlayerCount = 8;
+      enforceBalanceInState(state);
+
+      state.room = {
+        code,
+        isHost: true,
+        myPlayerId: null,
+        myPlayerName: 'Moderator',
+        status: 'lobby',
+        syncStatus: 'connecting',
+        lastSyncedAt: Date.now()
+      };
+
+      try {
+        await window.MafiaCloud.createRoom(code, buildRoomSnapshotPayload());
+        state.room.syncStatus = 'live';
+        attachRoomListener(code);
+        state.screen = 'setup';
+        playTone('dawn');
+        saveState();
+        render();
+        showToast(`Live Room ${code} created! Share the QR or code with players.`, 'success');
+      } catch (err) {
+        state.room.syncStatus = 'error';
+        showToast('Could not connect to cloud room. Check internet connection.', 'error');
+        render();
+      }
+    }
+
+    function enterGodMode() {
+      detachRoomListener();
+      state.playMode = 'godMode';
+      state.room = {
+        code: null,
+        isHost: false,
+        myPlayerId: null,
+        myPlayerName: '',
+        status: 'lobby',
+        syncStatus: 'idle',
+        lastSyncedAt: null
+      };
+      if (state.players.length === 0) {
+        loadSamplePlayers(10);
+      }
+      state.screen = 'setup';
+      playTone('tap');
+      saveState();
+      render();
+    }
+
+    function openJoinRoomScreen(prefillCode = '') {
+      state.screen = 'join';
+      if (prefillCode) {
+        state.room.code = prefillCode.toUpperCase();
+      }
+      playTone('tap');
+      render();
+    }
+
+    async function joinLiveRoomAsPlayer(rawCode, rawName) {
+      const code = String(rawCode || '').trim().toUpperCase();
+      const name = String(rawName || '').trim();
+
+      if (!code || code.length < 4) {
+        showToast('Enter the 4-digit Room Code from your Moderator.', 'error');
+        return;
+      }
+      if (!name) {
+        showToast('Enter your player name.', 'error');
+        return;
+      }
+
+      state.room.syncStatus = 'connecting';
+      render();
+
+      try {
+        const roomData = await window.MafiaCloud.getRoom(code);
+        if (!roomData) {
+          state.room.syncStatus = 'error';
+          showToast(`Room "${code}" not found. Ask your Moderator to verify the Room Code.`, 'error');
+          render();
+          return;
+        }
+
+        const existingPlayers = Array.isArray(roomData.players) ? [...roomData.players] : [];
+        let myPlayer = existingPlayers.find(p => p.name.toLowerCase() === name.toLowerCase());
+
+        if (!myPlayer) {
+          if (roomData.status !== 'lobby') {
+            state.room.syncStatus = 'error';
+            showToast('Roles have already been dealt! Use your exact roster name or ask the Moderator to reopen the lobby.', 'warning');
+            render();
+            return;
+          }
+          if (existingPlayers.length >= 24) {
+            state.room.syncStatus = 'error';
+            showToast('Room is full (24 players max).', 'error');
+            render();
+            return;
+          }
+          myPlayer = {
+            id: 'pl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            name,
+            role: null,
+            alive: true,
+            eliminatedBy: null,
+            eliminatedRound: null,
+            joinedOnline: true,
+            viewedRole: false
+          };
+          existingPlayers.push(myPlayer);
+
+          const nextTarget = Math.max(roomData.targetPlayerCount || 4, existingPlayers.length);
+          state.playMode = 'liveRoom';
+          state.room = {
+            code,
+            isHost: false,
+            myPlayerId: myPlayer.id,
+            myPlayerName: myPlayer.name,
+            status: roomData.status || 'lobby',
+            syncStatus: 'live',
+            lastSyncedAt: Date.now()
+          };
+          await window.MafiaCloud.updateRoom(code, {
+            players: existingPlayers,
+            targetPlayerCount: nextTarget
+          });
+        } else {
+          myPlayer.joinedOnline = true;
+          state.playMode = 'liveRoom';
+          state.room = {
+            code,
+            isHost: false,
+            myPlayerId: myPlayer.id,
+            myPlayerName: myPlayer.name,
+            status: roomData.status || 'lobby',
+            syncStatus: 'live',
+            lastSyncedAt: Date.now()
+          };
+          await window.MafiaCloud.updateRoom(code, {
+            players: existingPlayers
+          });
+        }
+
+        roomData.players = existingPlayers;
+        state.playerClient.cardRevealed = true;
+        applyIncomingRoomSnapshot(roomData);
+        attachRoomListener(code);
+
+        state.screen = 'playerView';
+        playTone('dawn');
+        saveState();
+        render();
+        showToast(`Joined Room ${code} as ${myPlayer.name}!`, 'success');
+      } catch (err) {
+        state.room.syncStatus = 'error';
+        showToast('Network error joining room. Check mobile data / Wi-Fi and try again.', 'error');
+        render();
+      }
+    }
+
+    function buildRoomSnapshotPayload() {
+      const publicGame = {
+        round: state.game.round,
+        phase: state.game.phase,
+        morningReport: state.game.morningReport,
+        winner: state.game.winner,
+        logs: (state.game.logs || []).slice(0, 15)
+      };
+      const roomStatus =
+        state.screen === 'setup'
+          ? 'lobby'
+          : state.screen === 'reveal'
+            ? 'dealt'
+            : state.game.phase === 'gameover'
+              ? 'gameover'
+              : 'playing';
+
+      return {
+        status: roomStatus,
+        targetPlayerCount: state.targetPlayerCount,
+        players: state.players,
+        config: {
+          godfather: state.config.godfather,
+          terrorist: state.config.terrorist,
+          mafiaCount: state.config.mafiaCount,
+          copCount: state.config.copCount,
+          healer: state.config.healer,
+          joker: state.config.joker
+        },
+        game: publicGame
+      };
+    }
+
+    let pushDebounceTimer = null;
+    function pushHostRoomUpdate() {
+      if (!state.room.isHost || !state.room.code) return;
+      clearTimeout(pushDebounceTimer);
+      pushDebounceTimer = setTimeout(() => {
+        window.MafiaCloud.updateRoom(state.room.code, buildRoomSnapshotPayload())
+          .then(() => {
+            state.room.syncStatus = 'live';
+            state.room.lastSyncedAt = Date.now();
+          })
+          .catch(() => {
+            state.room.syncStatus = 'error';
+          });
+      }, 120);
+    }
+
+    function attachRoomListener(code) {
+      detachRoomListener();
+      roomUnsubscribe = window.MafiaCloud.subscribeRoom(
+        code,
+        (data) => {
+          applyIncomingRoomSnapshot(data);
+        },
+        () => {
+          state.room.syncStatus = 'error';
+          render();
+        }
+      );
+    }
+
+    function detachRoomListener() {
+      if (roomUnsubscribe) {
+        roomUnsubscribe();
+        roomUnsubscribe = null;
+      }
+    }
+
+    function applyIncomingRoomSnapshot(data) {
+      if (!data) return;
+      state.room.syncStatus = 'live';
+      state.room.lastSyncedAt = Date.now();
+      state.room.status = data.status || 'lobby';
+
+      if (state.room.isHost) {
+        if (Array.isArray(data.players)) {
+          const prevCount = state.players.length;
+          const prevViewed = state.players.filter(p => p.viewedRole).length;
+
+          let changed = false;
+          const merged = [...state.players];
+          for (const incoming of data.players) {
+            const idx = merged.findIndex(p => p.name.toLowerCase() === incoming.name.toLowerCase());
+            if (idx === -1 && state.screen === 'setup') {
+              merged.push(incoming);
+              changed = true;
+            } else if (idx >= 0) {
+              if (incoming.joinedOnline && !merged[idx].joinedOnline) {
+                merged[idx].joinedOnline = true;
+                changed = true;
+              }
+              if (incoming.viewedRole && !merged[idx].viewedRole) {
+                merged[idx].viewedRole = true;
+                changed = true;
+              }
+            }
+          }
+
+          if (changed) {
+            state.players = merged;
+            if (state.players.length > state.targetPlayerCount) {
+              state.targetPlayerCount = state.players.length;
+              enforceBalanceInState(state);
+            }
+            pushHostRoomUpdate();
+
+            const newCount = state.players.length;
+            const newViewed = state.players.filter(p => p.viewedRole).length;
+            if (newCount > prevCount) {
+              const newest = state.players[state.players.length - 1];
+              playTone('tap');
+              showToast(`📲 ${newest.name} joined the room!`, 'success');
+            } else if (newViewed > prevViewed) {
+              playTone('tap');
+            }
+            render();
+          }
+        }
+      } else {
+        const prevRole = getMyPlayerRecord()?.role;
+        const prevPhase = state.game.phase;
+
+        state.targetPlayerCount = data.targetPlayerCount || state.targetPlayerCount;
+        state.players = Array.isArray(data.players) ? data.players : [];
+        if (data.config) {
+          state.config = { ...state.config, ...data.config };
+        }
+        if (data.game) {
+          state.game = { ...state.game, ...data.game };
+        }
+
+        const me = getMyPlayerRecord();
+        if (me && me.role && !prevRole) {
+          playTone('dawn');
+          showToast('🎴 The Moderator has dealt your secret role!', 'success');
+        } else if (data.game && data.game.phase !== prevPhase) {
+          playTone(data.game.phase === 'night' ? 'night' : 'dawn');
+        }
+
+        if (me && me.role && !me.viewedRole && state.playerClient.cardRevealed) {
+          acknowledgePlayerViewedRole(me.id);
+        }
+
+        state.screen = 'playerView';
+        render();
+      }
+    }
+
+    function getMyPlayerRecord() {
+      if (!state.room.myPlayerId && !state.room.myPlayerName) return null;
+      return (
+        state.players.find(p => p.id === state.room.myPlayerId) ||
+        state.players.find(p => p.name.toLowerCase() === (state.room.myPlayerName || '').toLowerCase()) ||
+        null
+      );
+    }
+
+    async function acknowledgePlayerViewedRole(playerId) {
+      if (!state.room.code) return;
+      const updated = state.players.map(p =>
+        p.id === playerId ? { ...p, viewedRole: true } : p
+      );
+      state.players = updated;
+      try {
+        await window.MafiaCloud.updateRoom(state.room.code, { players: updated });
+      } catch (e) {}
+    }
+
+    function togglePlayerCardPrivacy() {
+      state.playerClient.cardRevealed = !state.playerClient.cardRevealed;
+      playTone('tap');
+      const me = getMyPlayerRecord();
+      if (state.playerClient.cardRevealed && me && me.role && !me.viewedRole) {
+        acknowledgePlayerViewedRole(me.id);
+      }
+      render();
+    }
+
+    function leaveLiveRoomToHome() {
+      detachRoomListener();
+      stopTimer();
+      state.room = {
+        code: null,
+        isHost: false,
+        myPlayerId: null,
+        myPlayerName: '',
+        status: 'lobby',
+        syncStatus: 'idle',
+        lastSyncedAt: null
+      };
+      state.screen = 'home';
+      playTone('tap');
+      saveState();
+      render();
+    }
+
+    /*************************************************************************
+     * 3. CINEMATIC WEB AUDIO ENGINE & MODERATOR SOUNDBOARD (CONVOLUTION + SATURATION)
+     *************************************************************************/
+    let audioCtx = null;
+    let masterBus = null;
+    let reverbNode = null;
+    let ambientNodes = null;
+    let nightMusicTimer = null;
+    let nightMusicAudio = null;
+    let realRoosterAudio = null;
+    let realWolfAudio = null;
+    let ytWolfIframe = null;
+
+    const ROOSTER_SAMPLE_URLS = [
+      './rooster.mp3',
+      'https://upload.wikimedia.org/wikipedia/commons/4/4e/Rooster_crowing.oga',
+      'https://upload.wikimedia.org/wikipedia/commons/3/36/Medium_rooster_crowing.ogg',
+      'https://soundbible.com/mp3/Rooster%20Crow-SoundBible.com-1802551702.mp3'
+    ];
+
+    const WOLF_SAMPLE_URLS = [
+      './wolf.mp3',
+      'https://actions.google.com/sounds/v1/animals/wolf_howl.ogg',
+      'https://upload.wikimedia.org/wikipedia/commons/transcoded/9/9e/Wolf_howls.ogg/Wolf_howls.ogg.mp3'
+    ];
+
+    function playRecordedSample(urls, activeRefName, onAllFailed, maxDurationMs = 0) {
+      const prev = activeRefName === 'rooster' ? realRoosterAudio : realWolfAudio;
+      if (prev) {
+        try {
+          prev.pause();
+          prev.currentTime = 0;
+        } catch (e) {}
+      }
+      let idx = 0;
+      const tryNext = () => {
+        if (idx >= urls.length) {
+          if (typeof onAllFailed === 'function') onAllFailed();
+          return;
+        }
+        const url = urls[idx++];
+        const audio = new Audio(url);
+        audio.volume = 1.0;
+        audio.addEventListener('error', tryNext, { once: true });
+        if (maxDurationMs > 0) {
+          audio.addEventListener('playing', () => {
+            setTimeout(() => {
+              if ((activeRefName === 'rooster' ? realRoosterAudio : realWolfAudio) === audio && !audio.paused) {
+                audio.pause();
+                audio.currentTime = 0;
+              }
+            }, maxDurationMs);
+          }, { once: true });
+        }
+        const p = audio.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => tryNext());
+        }
+        if (activeRefName === 'rooster') realRoosterAudio = audio;
+        else realWolfAudio = audio;
+      };
+      tryNext();
+      return true;
+    }
+
+    function playRealRoosterSample() {
+      return playRecordedSample(
+        ROOSTER_SAMPLE_URLS,
+        'rooster',
+        () => showToast('⚠️ Could not reach online rooster audio — check internet.', 'warning')
+      );
+    }
+
+    function playRealWolfSample() {
+      return playRecordedSample(
+        WOLF_SAMPLE_URLS,
+        'wolf',
+        () => showToast('⚠️ Could not reach online wolf audio — check internet.', 'warning'),
+        7500
+      );
+    }
+
+    const SOUNDBOARD_ITEMS = [
+      { id: 'night', icon: '🌙', label: 'Nightfall', sub: 'Deep doom drop', accent: 'bg-indigo-950/50 border-indigo-500/40 hover:bg-indigo-900/60' },
+      { id: 'thunder', icon: '⛈️', label: 'Thunder', sub: 'Rolling storm', accent: 'bg-slate-900/80 border-slate-500/40 hover:bg-slate-800' },
+      { id: 'heartbeat', icon: '💓', label: 'Heartbeat', sub: 'Tense pulse', accent: 'bg-rose-950/50 border-rose-500/40 hover:bg-rose-900/60' },
+      { id: 'gunshot', icon: '🔫', label: 'Gunshot', sub: 'Mafia hit', accent: 'bg-red-950/60 border-red-500/50 hover:bg-red-900/70' },
+      { id: 'dawn', icon: '🐓', label: 'Rooster Crow', sub: 'Real rooster wake-up', accent: 'bg-amber-950/50 border-amber-500/40 hover:bg-amber-900/60' },
+      { id: 'gavel', icon: '⚖️', label: 'Gavel Slam', sub: 'Town vote verdict', accent: 'bg-sky-950/50 border-sky-500/40 hover:bg-sky-900/60' },
+      { id: 'howl', icon: '🐺', label: 'Night Howl', sub: 'Real wolf howl', accent: 'bg-purple-950/50 border-purple-500/40 hover:bg-purple-900/60' },
+      { id: 'explosion', icon: '💥', label: 'Detonate', sub: 'Terrorist blast', accent: 'bg-orange-950/60 border-orange-500/50 hover:bg-orange-900/70' },
+      { id: 'joker', icon: '🃏', label: 'Joker Cackle', sub: 'Wildcard taunt', accent: 'bg-fuchsia-950/50 border-fuchsia-500/40 hover:bg-fuchsia-900/60' }
+    ];
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+
+        const comp = audioCtx.createDynamicsCompressor();
+        comp.threshold.setValueAtTime(-16, audioCtx.currentTime);
+        comp.knee.setValueAtTime(18, audioCtx.currentTime);
+        comp.ratio.setValueAtTime(4, audioCtx.currentTime);
+        comp.attack.setValueAtTime(0.004, audioCtx.currentTime);
+        comp.release.setValueAtTime(0.22, audioCtx.currentTime);
+        comp.connect(audioCtx.destination);
+        masterBus = comp;
+
+        // Impulse response for hall reverb
+        const rate = audioCtx.sampleRate;
+        const length = Math.floor(rate * 1.4);
+        const impulse = audioCtx.createBuffer(2, length, rate);
+        for (let ch = 0; ch < 2; ch++) {
+          const data = impulse.getChannelData(ch);
+          for (let i = 0; i < length; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 2.6);
+          }
+        }
+        reverbNode = audioCtx.createConvolver();
+        reverbNode.buffer = impulse;
+        const revGain = audioCtx.createGain();
+        revGain.gain.setValueAtTime(0.28, audioCtx.currentTime);
+        reverbNode.connect(revGain);
+        revGain.connect(masterBus);
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function getAudioOut() {
+      ensureAudioContext();
+      return masterBus;
+    }
+
+    function makeWarmSaturationCurve(amount = 18) {
+      const n = 44100;
+      const curve = new Float32Array(n);
+      const deg = Math.PI / 180;
+      for (let i = 0; i < n; i++) {
+        const x = (i * 2) / n - 1;
+        curve[i] = ((3 + amount) * x * 20 * deg) / (Math.PI + amount * Math.abs(x));
+      }
+      return curve;
+    }
+
+    function createNoiseBuffer(ctx, durationSec = 1.0, pink = true) {
+      const length = Math.floor(ctx.sampleRate * durationSec);
+      const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+      const output = buffer.getChannelData(0);
+      let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+      for (let i = 0; i < length; i++) {
+        const white = Math.random() * 2 - 1;
+        if (!pink) {
+          output[i] = white;
+        } else {
+          b0 = 0.99886 * b0 + white * 0.0555179;
+          b1 = 0.99332 * b1 + white * 0.0750759;
+          b2 = 0.96900 * b2 + white * 0.1538520;
+          b3 = 0.86650 * b3 + white * 0.3104856;
+          b4 = 0.55000 * b4 + white * 0.5329522;
+          b5 = -0.7616 * b5 - white * 0.0168980;
+          output[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.06;
+          b6 = white * 0.115926;
+        }
+      }
+      return buffer;
+    }
+
+    function playEnsembleVoice(ctx, dest, freq, start, dur, gainLevel = 0.14, cutoff = 1100, attack = 0.18) {
+      const lpf = ctx.createBiquadFilter();
+      lpf.type = 'lowpass';
+      lpf.frequency.setValueAtTime(cutoff, start);
+
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(0.0001, start);
+      env.gain.linearRampToValueAtTime(gainLevel, start + attack);
+      env.gain.setValueAtTime(gainLevel * 0.85, start + Math.max(attack + 0.02, dur - 0.25));
+      env.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+
+      lpf.connect(env);
+      env.connect(dest);
+      if (reverbNode) env.connect(reverbNode);
+
+      [-9, -3, 4, 10].forEach((det) => {
+        const osc = ctx.createOscillator();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, start);
+        osc.detune.setValueAtTime(det, start);
+        osc.connect(lpf);
+        osc.start(start);
+        osc.stop(start + dur + 0.03);
+      });
+    }
+
+    function playTone(type = 'tap', forcePlay = false) {
+      if (!state.soundEnabled && !forcePlay) return;
+      if (type === 'dawn') {
+        playRealRoosterSample();
+        return;
+      }
+      if (type === 'howl') {
+        playRealWolfSample();
+        return;
+      }
+      try {
+        const ctx = ensureAudioContext();
+        const out = getAudioOut();
+        const now = ctx.currentTime;
+
+        if (type === 'tap') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(220, now + 0.055);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          osc.connect(gain);
+          gain.connect(out);
+          osc.start(now);
+          osc.stop(now + 0.065);
+        } else if (type === 'night') {
+          playEnsembleVoice(ctx, out, 65.41, now, 2.4, 0.34, 480, 0.25);
+          playEnsembleVoice(ctx, out, 98.00, now + 0.1, 2.2, 0.24, 620, 0.25);
+          playEnsembleVoice(ctx, out, 155.56, now + 0.2, 2.0, 0.2, 740, 0.25);
+        } else if (type === 'thunder') {
+          const noise = ctx.createBufferSource();
+          noise.buffer = createNoiseBuffer(ctx, 2.8, true);
+          const lpf = ctx.createBiquadFilter();
+          lpf.type = 'lowpass';
+          lpf.frequency.setValueAtTime(950, now);
+          lpf.frequency.exponentialRampToValueAtTime(140, now + 2.4);
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.01, now);
+          gain.gain.linearRampToValueAtTime(1.1, now + 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 2.7);
+          noise.connect(lpf);
+          lpf.connect(gain);
+          gain.connect(out);
+          if (reverbNode) gain.connect(reverbNode);
+          noise.start(now);
+          noise.stop(now + 2.75);
+        } else if (type === 'heartbeat') {
+          [0, 0.28, 0.95, 1.23].forEach((offset, idx) => {
+            const t = now + offset;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(idx % 2 === 0 ? 78 : 64, t);
+            osc.frequency.exponentialRampToValueAtTime(32, t + 0.2);
+            gain.gain.setValueAtTime(0.95, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+            osc.connect(gain);
+            gain.connect(out);
+            osc.start(t);
+            osc.stop(t + 0.24);
+          });
+        } else if (type === 'gunshot') {
+          const blast = ctx.createBufferSource();
+          blast.buffer = createNoiseBuffer(ctx, 0.9, false);
+          const bpf = ctx.createBiquadFilter();
+          bpf.type = 'bandpass';
+          bpf.frequency.setValueAtTime(1100, now);
+          bpf.Q.setValueAtTime(0.7, now);
+          const bGain = ctx.createGain();
+          bGain.gain.setValueAtTime(1.2, now);
+          bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
+          blast.connect(bpf);
+          bpf.connect(bGain);
+          bGain.connect(out);
+          if (reverbNode) bGain.connect(reverbNode);
+          blast.start(now);
+          blast.stop(now + 0.8);
+
+          const punch = ctx.createOscillator();
+          const pGain = ctx.createGain();
+          punch.type = 'sine';
+          punch.frequency.setValueAtTime(180, now);
+          punch.frequency.exponentialRampToValueAtTime(34, now + 0.22);
+          pGain.gain.setValueAtTime(1.1, now);
+          pGain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          punch.connect(pGain);
+          pGain.connect(out);
+          punch.start(now);
+          punch.stop(now + 0.26);
+        } else if (type === 'gavel') {
+          [0, 0.24].forEach((offset) => {
+            const t = now + offset;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(195, t);
+            osc.frequency.exponentialRampToValueAtTime(58, t + 0.14);
+            gain.gain.setValueAtTime(0.95, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+            osc.connect(gain);
+            gain.connect(out);
+            if (reverbNode) gain.connect(reverbNode);
+            osc.start(t);
+            osc.stop(t + 0.2);
+          });
+        } else if (type === 'explosion') {
+          const boom = ctx.createBufferSource();
+          boom.buffer = createNoiseBuffer(ctx, 2.4, true);
+          const lpf = ctx.createBiquadFilter();
+          lpf.type = 'lowpass';
+          lpf.frequency.setValueAtTime(620, now);
+          lpf.frequency.exponentialRampToValueAtTime(65, now + 2.1);
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(1.3, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 2.3);
+          boom.connect(lpf);
+          lpf.connect(gain);
+          gain.connect(out);
+          if (reverbNode) gain.connect(reverbNode);
+          boom.start(now);
+          boom.stop(now + 2.35);
+        } else if (type === 'joker' || type === 'alarm') {
+          [0, 0.16, 0.32, 0.48].forEach((offset, idx) => {
+            const t = now + offset;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sawtooth';
+            const f = idx % 2 === 0 ? 587.33 : 415.30;
+            osc.frequency.setValueAtTime(f, t);
+            osc.frequency.exponentialRampToValueAtTime(f * 0.72, t + 0.13);
+            gain.gain.setValueAtTime(0.35, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+            osc.connect(gain);
+            gain.connect(out);
+            if (reverbNode) gain.connect(reverbNode);
+            osc.start(t);
+            osc.stop(t + 0.15);
+          });
+        }
+      } catch (e) {}
+    }
+
+    function triggerSoundboardPad(effectId) {
+      if (!state.soundEnabled) {
+        state.soundEnabled = true;
+        updateHeaderControls();
+      }
+      playTone(effectId, true);
+    }
+
+    function toggleAutoNightMusic() {
+      state.autoNightMusic = !state.autoNightMusic;
+      playTone('tap');
+      saveState();
+      render();
+      if (!document.getElementById('modal-backdrop').classList.contains('hidden')) {
+        openSoundboardModal();
+      }
+    }
+
+    function toggleAmbientNightLoop(forceState = null) {
+      const shouldStart = forceState !== null ? forceState : !state.ambientLoopActive;
+      if (!shouldStart) {
+        stopAmbientNightLoop();
+        updateHeaderControls();
+        render();
+        return;
+      }
+      if (state.ambientLoopActive) return;
+
+      if (!state.soundEnabled) {
+        state.soundEnabled = true;
+      }
+
+      // 1. Try playing local ./night.mp3 file on loop first
+      try {
+        if (nightMusicAudio) {
+          nightMusicAudio.pause();
+          nightMusicAudio.currentTime = 0;
+        }
+        const audio = new Audio('./night.mp3');
+        audio.loop = true;
+        audio.volume = 0.85;
+        audio.addEventListener('error', () => {
+          if (nightMusicAudio === audio) {
+            nightMusicAudio = null;
+            startSynthNightMusicLoop();
+          }
+        }, { once: true });
+
+        nightMusicAudio = audio;
+        state.ambientLoopActive = true;
+        const playPromise = audio.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(() => {
+            if (nightMusicAudio === audio) {
+              nightMusicAudio = null;
+              startSynthNightMusicLoop();
+            }
+          });
+        }
+        showToast('🎵 Night Background Music playing.', 'info');
+        updateHeaderControls();
+        render();
+        if (!document.getElementById('modal-backdrop').classList.contains('hidden')) {
+          openSoundboardModal();
+        }
+        return;
+      } catch (e) {
+        startSynthNightMusicLoop();
+      }
+    }
+
+    function startSynthNightMusicLoop() {
+      try {
+        const ctx = ensureAudioContext();
+        const out = getAudioOut();
+        const masterGain = ctx.createGain();
+        masterGain.gain.setValueAtTime(0.001, ctx.currentTime);
+        masterGain.gain.linearRampToValueAtTime(0.78, ctx.currentTime + 0.6);
+        masterGain.connect(out);
+
+        // Mafia Boss Entry // Dark Cinematic Gangster Trap-Orchestral Theme (84 BPM)
+        // Combines heavy 808 bass slides, punchy trap drums, dark orchestral strings/brass & Sicilian tremolo mandolin
+        const beat = 60 / 84; // ~0.714s per beat
+        const bar = beat * 4; // ~2.857s per bar
+        const sixteenth = beat / 4;
+
+        // Helper: Heavy 808 Sub-Bass with gangster pitch-glide
+        const play808 = (start, freq, dur, glideFrom = null) => {
+          const osc = ctx.createOscillator();
+          const sat = ctx.createWaveShaper();
+          sat.curve = makeWarmSaturationCurve(22);
+          const lpf = ctx.createBiquadFilter();
+          lpf.type = 'lowpass';
+          lpf.frequency.setValueAtTime(210, start);
+
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          if (glideFrom) {
+            osc.frequency.setValueAtTime(glideFrom, start);
+            osc.frequency.exponentialRampToValueAtTime(freq, start + 0.14);
+          } else {
+            osc.frequency.setValueAtTime(freq * 1.6, start);
+            osc.frequency.exponentialRampToValueAtTime(freq, start + 0.045);
+          }
+
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.linearRampToValueAtTime(0.85, start + 0.015);
+          gain.gain.setValueAtTime(0.72, start + Math.max(0.05, dur - 0.12));
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+
+          osc.connect(sat);
+          sat.connect(lpf);
+          lpf.connect(gain);
+          gain.connect(masterGain);
+          osc.start(start);
+          osc.stop(start + dur + 0.03);
+        };
+
+        // Helper: Punchy Trap Kick
+        const playKick = (start) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(145, start);
+          osc.frequency.exponentialRampToValueAtTime(36, start + 0.16);
+          gain.gain.setValueAtTime(0.95, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.22);
+          osc.connect(gain);
+          gain.connect(masterGain);
+          osc.start(start);
+          osc.stop(start + 0.24);
+        };
+
+        // Helper: Crisp Gangster Trap Snare + Rim
+        const playSnare = (start) => {
+          const noise = ctx.createBufferSource();
+          noise.buffer = createNoiseBuffer(ctx, 0.25, false);
+          const hpf = ctx.createBiquadFilter();
+          hpf.type = 'highpass';
+          hpf.frequency.setValueAtTime(900, start);
+
+          const nGain = ctx.createGain();
+          nGain.gain.setValueAtTime(0.55, start);
+          nGain.gain.exponentialRampToValueAtTime(0.001, start + 0.21);
+
+          const body = ctx.createOscillator();
+          const bGain = ctx.createGain();
+          body.type = 'triangle';
+          body.frequency.setValueAtTime(210, start);
+          body.frequency.exponentialRampToValueAtTime(95, start + 0.09);
+          bGain.gain.setValueAtTime(0.5, start);
+          bGain.gain.exponentialRampToValueAtTime(0.001, start + 0.11);
+
+          noise.connect(hpf);
+          hpf.connect(nGain);
+          nGain.connect(masterGain);
+          body.connect(bGain);
+          bGain.connect(masterGain);
+
+          noise.start(start);
+          body.start(start);
+          noise.stop(start + 0.24);
+          body.stop(start + 0.12);
+        };
+
+        // Helper: Metallic Hi-Hat (supports rapid gangster rolls)
+        const playHat = (start, vol = 0.16, dur = 0.055) => {
+          const hat = ctx.createBufferSource();
+          hat.buffer = createNoiseBuffer(ctx, dur + 0.02, false);
+          const hpf = ctx.createBiquadFilter();
+          hpf.type = 'highpass';
+          hpf.frequency.setValueAtTime(6800, start);
+
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(vol, start);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+
+          hat.connect(hpf);
+          hpf.connect(gain);
+          gain.connect(masterGain);
+          hat.start(start);
+          hat.stop(start + dur + 0.01);
+        };
+
+        // Helper: Sicilian Pluck / Tremolo Mandolin Lead (signature Mafia Boss Entry sound)
+        const playSicilianMandolin = (start, freq, dur) => {
+          const pluckInterval = 0.075;
+          const count = Math.max(1, Math.floor(dur / pluckInterval));
+          for (let i = 0; i < count; i++) {
+            const t = start + i * pluckInterval;
+            const osc1 = ctx.createOscillator();
+            const osc2 = ctx.createOscillator();
+            osc1.type = 'sawtooth';
+            osc2.type = 'triangle';
+            osc1.frequency.setValueAtTime(freq, t);
+            osc2.frequency.setValueAtTime(freq * 2, t);
+            osc2.detune.setValueAtTime(8, t);
+
+            const bpf = ctx.createBiquadFilter();
+            bpf.type = 'bandpass';
+            bpf.frequency.setValueAtTime(1650, t);
+            bpf.Q.setValueAtTime(1.8, t);
+
+            const gain = ctx.createGain();
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.linearRampToValueAtTime(0.24, t + 0.008);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + pluckInterval + 0.08);
+
+            osc1.connect(bpf);
+            osc2.connect(bpf);
+            bpf.connect(gain);
+            gain.connect(masterGain);
+            osc1.start(t);
+            osc2.start(t);
+            osc1.stop(t + pluckInterval + 0.1);
+            osc2.stop(t + pluckInterval + 0.1);
+          }
+        };
+
+        // 4-Bar Mafia Boss Entry Progression in C Harmonic Minor (C - Eb - G - Ab - B)
+        const bossBars = [
+          // Bar 1: Cm (Menacing Boss Walk-In)
+          {
+            chords: [130.81, 155.56, 196.00], // C3, Eb3, G3
+            bass: [
+              { b: 0.0, f: 65.41, d: 1.4 },          // C2
+              { b: 1.5, f: 65.41, d: 1.2 },          // C2
+              { b: 2.75, f: 77.78, d: 1.1, g: 65.41 } // Eb2 glide
+            ],
+            melody: [
+              { b: 0.0, f: 392.00, d: 0.45 },  // G4
+              { b: 0.5, f: 523.25, d: 0.70 },  // C5
+              { b: 1.25, f: 622.25, d: 0.45 }, // Eb5
+              { b: 1.75, f: 587.33, d: 0.45 }, // D5
+              { b: 2.25, f: 523.25, d: 0.70 }, // C5
+              { b: 3.0, f: 622.25, d: 0.85 }   // Eb5
+            ]
+          },
+          // Bar 2: Ab Major7 (Dark Cinematic Swell)
+          {
+            chords: [103.83, 155.56, 196.00], // Ab2, Eb3, G3
+            bass: [
+              { b: 0.0, f: 51.91, d: 1.8 },           // Ab1
+              { b: 2.0, f: 51.91, d: 1.0 },           // Ab1
+              { b: 3.25, f: 103.83, d: 0.65, g: 51.91 } // Octave 808 slide up!
+            ],
+            melody: [
+              { b: 0.0, f: 523.25, d: 0.70 },  // C5
+              { b: 0.75, f: 415.30, d: 0.45 }, // Ab4
+              { b: 1.25, f: 392.00, d: 0.70 }, // G4
+              { b: 2.0, f: 415.30, d: 0.45 },  // Ab4
+              { b: 2.5, f: 392.00, d: 0.45 },  // G4
+              { b: 3.0, f: 311.13, d: 0.85 }   // Eb4
+            ]
+          },
+          // Bar 3: Fm7 -> G7(b9) (Gangster Tension & Harmonic Minor B-Natural)
+          {
+            chords: [87.31, 130.81, 174.61], // F2, C3, F3
+            bass: [
+              { b: 0.0, f: 43.65, d: 1.4 },          // F1
+              { b: 1.5, f: 43.65, d: 0.9 },          // F1
+              { b: 2.5, f: 49.00, d: 1.3, g: 43.65 } // G1
+            ],
+            melody: [
+              { b: 0.0, f: 349.23, d: 0.45 },  // F4
+              { b: 0.5, f: 415.30, d: 0.70 },  // Ab4
+              { b: 1.25, f: 392.00, d: 0.45 }, // G4
+              { b: 1.75, f: 349.23, d: 0.45 }, // F4
+              { b: 2.25, f: 311.13, d: 0.70 }, // Eb4
+              { b: 3.0, f: 246.94, d: 0.85 }   // B3 (Evil harmonic minor leading tone!)
+            ]
+          },
+          // Bar 4: Cm + Low Brass Drop
+          {
+            chords: [130.81, 155.56, 196.00], // C3, Eb3, G3
+            bass: [
+              { b: 0.0, f: 65.41, d: 1.8 },           // C2
+              { b: 2.0, f: 49.00, d: 0.9 },           // G1
+              { b: 3.0, f: 65.41, d: 0.9, g: 98.00 }  // Slide down into C2
+            ],
+            melody: [
+              { b: 0.0, f: 261.63, d: 1.35 },  // C4
+              { b: 1.5, f: 392.00, d: 0.45 },  // G4
+              { b: 2.0, f: 415.30, d: 0.45 },  // Ab4
+              { b: 2.5, f: 392.00, d: 0.45 },  // G4
+              { b: 3.0, f: 311.13, d: 0.85 }   // Eb4
+            ]
+          }
+        ];
+
+        let barIdx = 0;
+
+        const playBossEntryBar = () => {
+          if (!state.ambientLoopActive) return;
+          const now = ctx.currentTime;
+          const b = bossBars[barIdx % bossBars.length];
+
+          // 1. Dark Cinematic Orchestral Strings & Low Brass Pad
+          b.chords.forEach((f) => {
+            playEnsembleVoice(ctx, masterGain, f, now, bar + 0.05, 0.14, 980, 0.25);
+          });
+
+          // 2. Heavy Sliding 808 Sub-Bass
+          b.bass.forEach((n) => {
+            play808(now + n.b * beat, n.f, n.d * beat, n.g || null);
+          });
+
+          // 3. Trap-Orchestral Kick & Snare Pattern
+          [0, 1.5, 2.75].forEach(kBeat => playKick(now + kBeat * beat));
+          [1.0, 3.0].forEach(sBeat => playSnare(now + sBeat * beat));
+
+          // 4. Driving 8th-Note Hi-Hats + 32nd-Note Gangster Trap Roll at Beat 3.5
+          for (let step = 0; step < 8; step++) {
+            const t = now + step * (beat / 2);
+            if (step === 7) {
+              // Signature rapid trap hi-hat stutter
+              [0, 1, 2, 3].forEach(sub => playHat(t + sub * (sixteenth / 2), 0.15, 0.035));
+            } else {
+              playHat(t, step % 2 === 0 ? 0.17 : 0.11, 0.05);
+            }
+          }
+
+          // 5. Sicilian Tremolo Mandolin Lead
+          b.melody.forEach((m) => {
+            playSicilianMandolin(now + m.b * beat, m.f, m.d * beat);
+          });
+
+          barIdx += 1;
+        };
+
+        state.ambientLoopActive = true;
+        ambientNodes = { masterGain };
+        playBossEntryBar();
+        nightMusicTimer = setInterval(playBossEntryBar, bar * 1000);
+        showToast('🔥 Night Background Music playing.', 'info');
+      } catch (e) {}
+      updateHeaderControls();
+      render();
+      if (!document.getElementById('modal-backdrop').classList.contains('hidden')) {
+        openSoundboardModal();
+      }
+    }
+
+    function stopAmbientNightLoop() {
+      if (nightMusicAudio) {
+        try {
+          nightMusicAudio.pause();
+          nightMusicAudio.currentTime = 0;
+        } catch (e) {}
+        nightMusicAudio = null;
+      }
+      if (nightMusicTimer) {
+        clearInterval(nightMusicTimer);
+        nightMusicTimer = null;
+      }
+      if (ambientNodes && audioCtx) {
+        try {
+          ambientNodes.masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.25);
+        } catch (e) {}
+        ambientNodes = null;
+      }
+      state.ambientLoopActive = false;
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      if (!state.soundEnabled) {
+        stopAmbientNightLoop();
+      } else {
+        playTone('tap');
+      }
+      saveState();
+      updateHeaderControls();
+    }
+
+    function renderSoundboardGridHtml() {
+      return `
+        <div class="space-y-3">
+          <div class="p-3.5 rounded-2xl bg-indigo-950/35 border border-indigo-500/35 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold text-indigo-200">🔥 Mafia Boss Entry Night Theme</div>
+                <div class="text-[11px] text-slate-400">Dark trap-orchestral gangster beat with 808 bass &amp; Sicilian mandolin</div>
+              </div>
+              <button type="button" onclick="toggleAmbientNightLoop()" class="px-3.5 py-2 rounded-xl text-xs font-bold transition shrink-0 ${state.ambientLoopActive ? 'bg-indigo-500 text-white shadow-lg shadow-indigo-950/60' : 'bg-white/10 hover:bg-white/20 text-slate-200'}">
+                ${state.ambientLoopActive ? '⏹ Stop Music' : '▶ Play Music'}
+              </button>
+            </div>
+            <label class="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer pt-1 border-t border-white/10">
+              <input type="checkbox" ${state.autoNightMusic ? 'checked' : ''} onchange="toggleAutoNightMusic()" class="accent-indigo-500 rounded" />
+              <span>Auto-play Night Music when Night Phase begins (and fade out at Dawn)</span>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            ${SOUNDBOARD_ITEMS.map(item => `
+              <button type="button" onclick="triggerSoundboardPad('${item.id}')" class="p-3 rounded-2xl border text-left transition active:scale-95 ${item.accent}">
+                <div class="text-xl mb-1">${item.icon}</div>
+                <div class="text-xs font-bold text-white leading-tight">${item.label}</div>
+                <div class="text-[10px] opacity-75 mt-0.5 truncate">${item.sub}</div>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openSoundboardModal() {
+      playTone('tap');
+      openModal(`
+        <div class="flex items-center justify-between mb-4 pb-3 border-b border-white/10">
+          <div>
+            <span class="text-[10px] font-mono uppercase tracking-widest text-amber-400">Audio Atmosphere</span>
+            <h3 class="font-serif text-lg font-bold text-white">🎛️ Moderator Soundboard</h3>
+          </div>
+          <button type="button" onclick="closeModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 text-sm font-bold">✕</button>
+        </div>
+        ${renderSoundboardGridHtml()}
+        <button type="button" onclick="closeModal()" class="mt-4 w-full py-3 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold">Done</button>
+      `);
+    }
+
+    /*************************************************************************
+     * 4. UTILITY HELPERS, BALANCE ENGINE & WIN CONDITION ENGINE
+     *************************************************************************/
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function showToast(message, variant = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const colors = {
+        info: 'border-sky-500/40 bg-slate-900/95 text-sky-200',
+        success: 'border-emerald-500/40 bg-slate-900/95 text-emerald-200',
+        error: 'border-rose-500/50 bg-rose-950/95 text-rose-200',
+        warning: 'border-amber-500/50 bg-amber-950/95 text-amber-200'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs font-medium backdrop-blur-md transition-all duration-300 ${colors[variant] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3600);
+    }
+
+    function getRoleDeck() {
+      const deck = [];
+      if (state.config.godfather) deck.push('godfather');
+      if (state.config.terrorist) deck.push('terrorist');
+      for (let i = 0; i < state.config.mafiaCount; i++) deck.push('mafia');
+      for (let i = 0; i < state.config.copCount; i++) deck.push('cop');
+      if (state.config.healer) deck.push('healer');
+      if (state.config.joker) deck.push('joker');
+      const remaining = state.targetPlayerCount - deck.length;
+      for (let i = 0; i < remaining; i++) deck.push('villager');
+      return deck;
+    }
+
+    function computeBalanceMetrics(targetState = state) {
+      const N = Math.min(24, Math.max(4, targetState.targetPlayerCount || 4));
+      const cfg = targetState.config;
+      const townSpecials = (cfg.copCount || 0) + (cfg.healer ? 1 : 0);
+      const jokerCount = cfg.joker ? 1 : 0;
+
+      const parityCap = Math.max(1, Math.floor((N - townSpecials - jokerCount) / 2));
+      const ratioCap = Math.max(1, Math.floor(N / 5));
+
+      const isRatioLocked = (cfg.mafiaRuleMode || '1per5') === '1per5';
+      const maxMafiaTeam = isRatioLocked ? Math.min(parityCap, ratioCap) : parityCap;
+
+      const mafiaTeamTotal =
+        (cfg.godfather ? 1 : 0) +
+        (cfg.terrorist ? 1 : 0) +
+        (cfg.mafiaCount || 0);
+
+      const villagersCount = N - mafiaTeamTotal - townSpecials - jokerCount;
+      return {
+        N,
+        townSpecials,
+        jokerCount,
+        parityCap,
+        ratioCap,
+        isRatioLocked,
+        maxMafiaTeam,
+        mafiaTeamTotal,
+        villagersCount
+      };
+    }
+
+    function enforceBalanceInState(targetState = state, preferredMafiaTotal = null) {
+      targetState.targetPlayerCount = Math.min(24, Math.max(4, targetState.targetPlayerCount || 4));
+      const N = targetState.targetPlayerCount;
+      const cfg = targetState.config;
+
+      const maxNonMafiaSpecials = Math.max(0, N - 2);
+      while ((cfg.copCount + (cfg.healer ? 1 : 0) + (cfg.joker ? 1 : 0)) > maxNonMafiaSpecials) {
+        if (cfg.joker) {
+          cfg.joker = false;
+        } else if (cfg.copCount > 0) {
+          cfg.copCount -= 1;
+        } else if (cfg.healer) {
+          cfg.healer = false;
+        }
+      }
+
+      const { maxMafiaTeam, isRatioLocked } = computeBalanceMetrics(targetState);
+      let desiredTotal;
+
+      if (preferredMafiaTotal !== null) {
+        desiredTotal = preferredMafiaTotal;
+      } else if (isRatioLocked) {
+        desiredTotal = maxMafiaTeam;
+      } else {
+        desiredTotal = (cfg.godfather ? 1 : 0) + (cfg.terrorist ? 1 : 0) + cfg.mafiaCount;
+      }
+
+      desiredTotal = Math.min(maxMafiaTeam, Math.max(1, desiredTotal));
+
+      if (desiredTotal === 1) {
+        cfg.terrorist = false;
+        if (cfg.godfather) {
+          cfg.mafiaCount = 0;
+        } else {
+          cfg.godfather = false;
+          cfg.mafiaCount = 1;
+        }
+      } else if (desiredTotal === 2) {
+        cfg.godfather = true;
+        cfg.terrorist = false;
+        cfg.mafiaCount = 1;
+      } else {
+        cfg.godfather = true;
+        const terroristSlot = cfg.terrorist ? 1 : 0;
+        cfg.mafiaCount = Math.max(1, desiredTotal - 1 - terroristSlot);
+      }
+    }
+
+    function syncRosterToTargetCount(fillMissingWithDefaults = false) {
+      const N = state.targetPlayerCount;
+      if (state.players.length > N) {
+        state.players = state.players.slice(0, N);
+      } else if (fillMissingWithDefaults && state.players.length < N) {
+        const existingNames = new Set(state.players.map(p => p.name.toLowerCase()));
+        let counter = state.players.length + 1;
+        while (state.players.length < N) {
+          let candidate = `Player ${counter}`;
+          while (existingNames.has(candidate.toLowerCase())) {
+            counter += 1;
+            candidate = `Player ${counter}`;
+          }
+          existingNames.add(candidate.toLowerCase());
+          state.players.push({
+            id: 'p_' + Date.now() + '_' + counter + '_' + Math.random().toString(36).slice(2, 5),
+            name: candidate,
+            role: null,
+            alive: true,
+            eliminatedBy: null,
+            eliminatedRound: null,
+            joinedOnline: false,
+            viewedRole: false
+          });
+          counter += 1;
+        }
+      }
+    }
+
+    function getValidationStatus() {
+      const m = computeBalanceMetrics(state);
+      const namedCount = state.players.length;
+      const missingSeats = Math.max(0, m.N - namedCount);
+
+      if (m.N < 4) {
+        return { valid: false, message: 'Set at least 4 total players.', ...m, missingSeats };
+      }
+      if (m.villagersCount < m.mafiaTeamTotal) {
+        return { valid: false, message: 'Villagers cannot be fewer than Mafia Team.', ...m, missingSeats };
+      }
+      if (m.mafiaTeamTotal < 1) {
+        return { valid: false, message: 'At least 1 Mafia role is required.', ...m, missingSeats };
+      }
+      if (missingSeats > 0) {
+        return {
+          valid: true,
+          message: `${missingSeats} unnamed seat${missingSeats > 1 ? 's' : ''} will auto-fill as Player ${namedCount + 1}–${m.N}.`,
+          ...m,
+          missingSeats
+        };
+      }
+      return {
+        valid: true,
+        message: `Balanced: ${m.villagersCount} Villager${m.villagersCount !== 1 ? 's' : ''} ≥ ${m.mafiaTeamTotal} Mafia Team.`,
+        ...m,
+        missingSeats
+      };
+    }
+
+    function addLog(phaseLabel, text, type = 'neutral') {
+      state.game.logs.unshift({
+        id: Date.now() + Math.random(),
+        phase: phaseLabel,
+        text,
+        type,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+    }
+
+    function checkWinConditions(jokerVotedOutPlayer = null) {
+      if (jokerVotedOutPlayer && state.config.jokerEndsGame) {
+        state.game.phase = 'gameover';
+        state.game.winner = {
+          faction: 'joker',
+          title: 'JOKER VICTORY!',
+          subtitle: `${jokerVotedOutPlayer.name} tricked the Town into voting them out and claims a solo win!`
+        };
+        addLog('GAME OVER', `🃏 ${jokerVotedOutPlayer.name} (Joker) was voted out and won the game!`, 'joker');
+        stopTimer();
+        playTone('joker');
+        return true;
+      }
+
+      const alive = state.players.filter(p => p.alive);
+      const aliveMafia = alive.filter(p => ROLES[p.role].faction === 'mafia');
+      const aliveTown = alive.filter(p => ROLES[p.role].faction === 'town');
+
+      if (aliveMafia.length === 0) {
+        state.game.phase = 'gameover';
+        state.game.winner = {
+          faction: 'town',
+          title: 'TOWN VICTORY!',
+          subtitle: 'Every member of the Mafia Syndicate has been eliminated. Peace returns to the city.'
+        };
+        addLog('GAME OVER', '🛡️ All Mafia eliminated! Town wins!', 'town');
+        stopTimer();
+        playTone('dawn');
+        return true;
+      }
+
+      if (aliveMafia.length >= aliveTown.length) {
+        state.game.phase = 'gameover';
+        state.game.winner = {
+          faction: 'mafia',
+          title: 'SYNDICATE VICTORY!',
+          subtitle: `The Mafia (${aliveMafia.length}) now holds parity or majority over the Town (${aliveTown.length}).`
+        };
+        addLog('GAME OVER', '🎩 Mafia reached parity with Town and seized the city!', 'mafia');
+        stopTimer();
+        playTone('night');
+        return true;
+      }
+
+      return false;
+    }
+
+    /*************************************************************************
+     * 5. SCREEN 1: GAME SETUP & PLAYER ROSTER LOGIC
+     *************************************************************************/
+    function setTotalPlayers(newCount) {
+      const clamped = Math.min(24, Math.max(4, parseInt(newCount, 10) || 4));
+      state.targetPlayerCount = clamped;
+      if (state.players.length > clamped) {
+        state.players = state.players.slice(0, clamped);
+        showToast(`Roster trimmed to match ${clamped} total players.`, 'info');
+      }
+      enforceBalanceInState(state);
+      playTone('tap');
+      saveState();
+      render();
+    }
+
+    function fillRemainingSeats() {
+      syncRosterToTargetCount(true);
+      playTone('tap');
+      saveState();
+      render();
+      showToast(`Filled all ${state.targetPlayerCount} player seats.`, 'success');
+    }
+
+    function addPlayer(nameInput) {
+      const clean = nameInput.trim();
+      if (!clean) {
+        showToast('Enter a player name first.', 'error');
+        return;
+      }
+      if (state.players.some(p => p.name.toLowerCase() === clean.toLowerCase())) {
+        showToast(`${clean} is already on the roster.`, 'error');
+        return;
+      }
+      if (state.players.length >= 24) {
+        showToast('Maximum limit of 24 players reached.', 'error');
+        return;
+      }
+      state.players.push({
+        id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name: clean,
+        role: null,
+        alive: true,
+        eliminatedBy: null,
+        eliminatedRound: null,
+        joinedOnline: false,
+        viewedRole: false
+      });
+      if (state.players.length > state.targetPlayerCount) {
+        state.targetPlayerCount = state.players.length;
+        enforceBalanceInState(state);
+      }
+      playTone('tap');
+      saveState();
+      render();
+      const inputEl = document.getElementById('new-player-input');
+      if (inputEl) inputEl.focus();
+    }
+
+    function removePlayer(id) {
+      state.players = state.players.filter(p => p.id !== id);
+      playTone('tap');
+      saveState();
+      render();
+    }
+
+    function editPlayerName(id, newName) {
+      const clean = newName.trim();
+      if (!clean) return;
+      const p = state.players.find(pl => pl.id === id);
+      if (p) {
+        p.name = clean;
+        saveState();
+      }
+    }
+
+    function loadSamplePlayers(count) {
+      const presets = [
+        'Aarav', 'Riya', 'Kabir', 'Ananya', 'Vikram', 'Meera',
+        'Rohan', 'Tara', 'Dev', 'Naina', 'Arjun', 'Zoya',
+        'Ishan', 'Kavya', 'Siddharth', 'Diya', 'Karan', 'Pooja',
+        'Aryan', 'Sneha', 'Nikhil', 'Aditi', 'Rahul', 'Priya'
+      ];
+      state.targetPlayerCount = count;
+      state.players = presets.slice(0, count).map((name, i) => ({
+        id: 'p_sample_' + i + '_' + Date.now(),
+        name,
+        role: null,
+        alive: true,
+        eliminatedBy: null,
+        eliminatedRound: null,
+        joinedOnline: false,
+        viewedRole: false
+      }));
+      enforceBalanceInState(state);
+      playTone('tap');
+      saveState();
+      render();
+      showToast(`Loaded ${count} players.`, 'success');
+    }
+
+    function clearAllPlayers() {
+      state.players = [];
+      playTone('tap');
+      saveState();
+      render();
+    }
+
+    function setMafiaRuleMode(mode) {
+      state.config.mafiaRuleMode = mode;
+      if (mode === '1per5') {
+        const { maxMafiaTeam } = computeBalanceMetrics(state);
+        enforceBalanceInState(state, maxMafiaTeam);
+        showToast(`Switched to 1 Mafia per 5 Players rule (${maxMafiaTeam} Mafia for ${state.targetPlayerCount} players).`, 'info');
+      } else {
+        enforceBalanceInState(state);
+        showToast('Custom Mafia count enabled (capped only by Villager balance).', 'info');
+      }
+      playTone('tap');
+      saveState();
+      render();
+    }
+
+    function toggleConfigBool(key) {
+      const metrics = computeBalanceMetrics(state);
+
+      if (key === 'godfather') {
+        if (metrics.mafiaTeamTotal >= 2) {
+          showToast('Godfather is mandatory when Mafia Team has 2 or more players.', 'info');
+          return;
+        }
+        state.config.godfather = !state.config.godfather;
+        state.config.mafiaCount = state.config.godfather ? 0 : 1;
+        state.config.terrorist = false;
+      } else if (key === 'terrorist') {
+        if (!state.config.terrorist) {
+          if (metrics.maxMafiaTeam < 3) {
+            const neededPlayers = metrics.isRatioLocked ? 15 : (6 + metrics.townSpecials + metrics.jokerCount);
+            showToast(`Need Max Mafia Team ≥ 3 (at least ${neededPlayers} players under current rule) to include Terrorist.`, 'error');
+            return;
+          }
+          state.config.terrorist = true;
+          const targetTotal = Math.max(3, metrics.mafiaTeamTotal);
+          enforceBalanceInState(state, targetTotal);
+        } else {
+          state.config.terrorist = false;
+          const targetTotal = Math.max(2, metrics.mafiaTeamTotal - 1);
+          enforceBalanceInState(state, targetTotal);
+        }
+      } else if (key === 'healer' || key === 'joker') {
+        state.config[key] = !state.config[key];
+        enforceBalanceInState(state);
+      } else {
+        state.config[key] = !state.config[key];
+      }
+
+      playTone('tap');
+      saveState();
+      render();
+    }
+
+    function stepMafiaTeamCount(delta) {
+      const metrics = computeBalanceMetrics(state);
+      const nextTotal = metrics.mafiaTeamTotal + delta;
+
+      if (nextTotal < 1) {
+        showToast('At least 1 Mafia team player is required.', 'error');
+        return;
+      }
+      if (nextTotal > metrics.maxMafiaTeam) {
+        const reason = metrics.isRatioLocked
+          ? `1-per-5 rule caps Mafia at ${metrics.maxMafiaTeam} for ${metrics.N} players. Switch to "Custom" to override!`
+          : `Capped at ${metrics.maxMafiaTeam} Mafia so Villagers ≥ Mafia Team!`;
+        showToast(reason, 'error');
+        return;
+      }
+      enforceBalanceInState(state, nextTotal);
+      playTone('tap');
+      saveState();
+      render();
+    }
+
+    function stepNormalMafiaCount(delta) {
+      const metrics = computeBalanceMetrics(state);
+      if (delta > 0) {
+        if (metrics.mafiaTeamTotal >= metrics.maxMafiaTeam) {
+          const reason = metrics.isRatioLocked
+            ? `1-per-5 rule caps Mafia at ${metrics.maxMafiaTeam} for ${metrics.N} players. Switch to "Custom" to override!`
+            : `Capped at ${metrics.maxMafiaTeam} Mafia so Villagers ≥ Mafia Team!`;
+          showToast(reason, 'error');
+          return;
+        }
+        enforceBalanceInState(state, metrics.mafiaTeamTotal + 1);
+      } else if (delta < 0) {
+        if (metrics.mafiaTeamTotal <= 1) {
+          showToast('At least 1 Mafia team player is required.', 'error');
+          return;
+        }
+        enforceBalanceInState(state, metrics.mafiaTeamTotal - 1);
+      }
+      playTone('tap');
+      saveState();
+      render();
+    }
+
+    function stepConfigCount(key, delta, min, max) {
+      const next = Math.min(max, Math.max(min, state.config[key] + delta));
+      state.config[key] = next;
+      enforceBalanceInState(state);
+      playTone('tap');
+      saveState();
+      render();
+    }
+
+    function setAssignmentMode(mode) {
+      state.config.assignmentMode = mode;
+      playTone('tap');
+      saveState();
+      render();
+    }
+
+    /*************************************************************************
+     * 6. DEALING & ROLE ASSIGNMENT
+     *************************************************************************/
+    function proceedFromSetup() {
+      enforceBalanceInState(state);
+      syncRosterToTargetCount(true);
+      const check = getValidationStatus();
+      if (!check.valid) {
+        showToast(check.message, 'error');
+        return;
+      }
+
+      state.players.forEach(p => {
+        p.alive = true;
+        p.eliminatedBy = null;
+        p.eliminatedRound = null;
+        p.role = null;
+        p.viewedRole = false;
+      });
+
+      const deck = getRoleDeck();
+
+      if (state.config.assignmentMode === 'auto') {
+        for (let i = deck.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [deck[i], deck[j]] = [deck[j], deck[i]];
+        }
+        state.players.forEach((p, idx) => {
+          p.role = deck[idx];
+        });
+      } else {
+        state.players.forEach(p => {
+          p.role = 'villager';
+        });
+      }
+
+      if (state.playMode === 'godMode' && state.config.assignmentMode === 'auto') {
+        startNightOne();
+        showToast('👑 Roles dealt! Hold "Hold to Peek" on the Master Role Sheet to view assignments.', 'success');
+        return;
+      }
+
+      state.screen = 'reveal';
+      playTone('dawn');
+      saveState();
+      render();
+
+      if (state.playMode === 'liveRoom' && state.room.isHost) {
+        showToast('🚀 Secret roles sent directly to every connected player’s phone!', 'success');
+      }
+    }
+
+    function setManualPlayerRole(playerId, roleKey) {
+      const p = state.players.find(pl => pl.id === playerId);
+      if (p && ROLES[roleKey]) {
+        p.role = roleKey;
+        playTone('tap');
+        saveState();
+        render();
+      }
+    }
+
+    function startNightOne() {
+      if (state.config.assignmentMode === 'manual') {
+        const expectedDeck = getRoleDeck();
+        const assignedDeck = state.players.map(p => p.role);
+        const countByRole = arr => arr.reduce((acc, r) => {
+          acc[r] = (acc[r] || 0) + 1;
+          return acc;
+        }, {});
+        const exp = countByRole(expectedDeck);
+        const got = countByRole(assignedDeck);
+
+        for (const key of Object.keys(ROLES)) {
+          if ((exp[key] || 0) !== (got[key] || 0)) {
+            showToast(`Role mismatch for ${ROLES[key].name}: expected ${exp[key] || 0}, assigned ${got[key] || 0}.`, 'error');
+            return;
+          }
+        }
+      }
+
+      state.game = {
+        round: 1,
+        phase: 'night',
+        nightStep: 1,
+        nightActions: {
+          mafiaTargetId: null,
+          copInvestigations: [],
+          healerTargetId: null
+        },
+        lastHealedId: null,
+        terroristUsed: false,
+        morningReport: null,
+        masterRevealed: false,
+        logs: [],
+        winner: null
+      };
+
+      addLog('SETUP', `Match started with ${state.players.length} players.`, 'info');
+      state.screen = 'game';
+      playTone('night');
+      if (state.autoNightMusic && state.soundEnabled) {
+        toggleAmbientNightLoop(true);
+      }
+      saveState();
+      render();
+    }
+
+    /*************************************************************************
+     * 7. SCREEN 2: MODERATOR COMMAND CENTER LOGIC (NIGHT / MORNING / DAY)
+     *************************************************************************/
+    function setMasterReveal(revealed) {
+      state.game.masterRevealed = revealed;
+      const grid = document.getElementById('master-sheet-grid');
+      const badge = document.getElementById('master-shield-status');
+      if (grid) {
+        grid.classList.toggle('privacy-blurred', !revealed);
+        grid.classList.toggle('privacy-unblurred', revealed);
+      }
+      if (badge) {
+        badge.textContent = revealed ? 'EXPOSED TO HOST' : 'SHIELDED';
+        badge.className = revealed
+          ? 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40'
+          : 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+      }
+    }
+
+    function setNightStep(step) {
+      state.game.nightStep = step;
+      playTone('tap');
+      saveState();
+      render();
+    }
+
+    function selectMafiaTarget(targetId) {
+      state.game.nightActions.mafiaTargetId =
+        state.game.nightActions.mafiaTargetId === targetId ? null : targetId;
+      playTone('tap');
+      saveState();
+      render();
+    }
+
+    function recordCopInvestigation(copIndex, targetId) {
+      const target = state.players.find(p => p.id === targetId);
+      if (!target) return;
+
+      const roleDef = ROLES[target.role];
+      const result = roleDef.copScanResult;
+
+      const existingIdx = state.game.nightActions.copInvestigations.findIndex(i => i.copIndex === copIndex);
+      const record = { copIndex, targetId, targetName: target.name, result };
+
+      if (existingIdx >= 0) {
+        state.game.nightActions.copInvestigations[existingIdx] = record;
+      } else {
+        state.game.nightActions.copInvestigations.push(record);
+      }
+      playTone('tap');
+      saveState();
+      render();
+    }
+
+    function selectHealerTarget(targetId) {
+      if (state.config.preventConsecutiveHeal && state.game.lastHealedId === targetId) {
+        showToast('House rule active: Healer cannot protect the same player two nights in a row!', 'warning');
+        return;
+      }
+      state.game.nightActions.healerTargetId =
+        state.game.nightActions.healerTargetId === targetId ? null : targetId;
+      playTone('tap');
+      saveState();
+      render();
+    }
+
+    function resolveNightPhase() {
+      const { round, nightActions } = state.game;
+      const targetId = nightActions.mafiaTargetId;
+      const healedId = nightActions.healerTargetId;
+
+      if (!targetId) {
+        showToast('Select a Mafia target first.', 'warning');
+        return;
+      }
+
+      nightActions.copInvestigations.forEach(inv => {
+        addLog(
+          `NIGHT ${round}`,
+          `🛡️ Cop #${inv.copIndex + 1} investigated ${inv.targetName} → Signal: ${inv.result}`,
+          'town'
+        );
+      });
+
+      const targetPlayer = state.players.find(p => p.id === targetId);
+      const healedPlayer = healedId ? state.players.find(p => p.id === healedId) : null;
+
+      if (healedPlayer) {
+        addLog(`NIGHT ${round}`, `⚕️ Healer protected ${healedPlayer.name}.`, 'healer');
+      }
+
+      state.game.lastHealedId = healedId || null;
+
+      if (targetId && healedId && targetId === healedId) {
+        state.game.morningReport = {
+          type: 'saved',
+          headline: 'A MIRACLE IN THE NIGHT!',
+          subtext: `The Mafia struck in the dark, but the Healer arrived in time! Nobody died last night.`
+        };
+        addLog(`MORNING ${round}`, `✨ Mafia attacked ${targetPlayer.name}, but the Healer saved them!`, 'healer');
+      } else if (targetPlayer) {
+        targetPlayer.alive = false;
+        targetPlayer.eliminatedBy = 'Mafia Night Hit';
+        targetPlayer.eliminatedRound = round;
+
+        state.game.morningReport = {
+          type: 'killed',
+          headline: `${targetPlayer.name.toUpperCase()} WAS ELIMINATED!`,
+          subtext: `Dawn breaks over a silent street. ${targetPlayer.name} did not survive the night.`
+        };
+        addLog(`MORNING ${round}`, `💀 ${targetPlayer.name} (${ROLES[targetPlayer.role].name}) was killed by the Mafia.`, 'mafia');
+      }
+
+      state.game.phase = 'morning';
+      if (state.ambientLoopActive) {
+        stopAmbientNightLoop();
+      }
+      playTone('dawn');
+      saveState();
+      render();
+    }
+
+    function enterDayDiscussion() {
+      if (checkWinConditions(null)) {
+        saveState();
+        render();
+        return;
+      }
+      state.game.phase = 'day';
+      resetTimer(state.timer.durationSec);
+      playTone('tap');
+      saveState();
+      render();
+    }
+
+    function skipDayVoteToNight() {
+      addLog(`DAY ${state.game.round}`, '⚖️ The Town could not reach a majority vote. Nobody was eliminated.', 'neutral');
+      advanceToNextNight();
+    }
+
+    function eliminateByDayVote(playerId) {
+      const target = state.players.find(p => p.id === playerId);
+      if (!target || !target.alive) return;
+
+      target.alive = false;
+      target.eliminatedBy = 'Town Day Vote';
+      target.eliminatedRound = state.game.round;
+
+      addLog(`DAY ${state.game.round}`, `⚖️ Town voted out ${target.name} (${ROLES[target.role].name}).`, 'neutral');
+      closeModal();
+
+      if (target.role === 'joker') {
+        if (checkWinConditions(target)) {
+          saveState();
+          render();
+          return;
+        } else {
+          showToast(`🃏 ${target.name} was the JOKER! They win individually, play continues for 2nd place.`, 'warning');
+        }
+      }
+
+      if (checkWinConditions(null)) {
+        saveState();
+        render();
+        return;
+      }
+
+      advanceToNextNight();
+    }
+
+    function triggerTerroristDetonation(victimId) {
+      const terrorist = state.players.find(p => p.alive && p.role === 'terrorist');
+      const victim = state.players.find(p => p.alive && p.id === victimId);
+
+      if (!terrorist || !victim) {
+        showToast('Unable to trigger detonation.', 'error');
+        return;
+      }
+
+      terrorist.alive = false;
+      terrorist.eliminatedBy = 'Self-Detonation';
+      terrorist.eliminatedRound = state.game.round;
+
+      victim.alive = false;
+      victim.eliminatedBy = `Terrorist Blast (${terrorist.name})`;
+      victim.eliminatedRound = state.game.round;
+
+      state.game.terroristUsed = true;
+      playTone('explosion');
+      closeModal();
+
+      addLog(
+        `DAY ${state.game.round}`,
+        `💥 TERRORIST DETONATION! ${terrorist.name} revealed and eliminated ${victim.name} (${ROLES[victim.role].name})!`,
+        'mafia'
+      );
+
+      showToast(`💥 BOOM! ${terrorist.name} took down ${victim.name}!`, 'error');
+
+      if (checkWinConditions(null)) {
+        saveState();
+        render();
+        return;
+      }
+
+      advanceToNextNight();
+    }
+
+    function advanceToNextNight() {
+      stopTimer();
+      state.game.round += 1;
+      state.game.phase = 'night';
+      state.game.nightStep = 1;
+      state.game.nightActions = {
+        mafiaTargetId: null,
+        copInvestigations: [],
+        healerTargetId: null
+      };
+      state.game.morningReport = null;
+      playTone('night');
+      if (state.autoNightMusic && state.soundEnabled) {
+        toggleAmbientNightLoop(true);
+      }
+      saveState();
+      render();
+    }
+
+    /*************************************************************************
+     * 8. DISCUSSION COUNTDOWN TIMER
+     *************************************************************************/
+    function startTimer() {
+      if (state.timer.running) return;
+      state.timer.running = true;
+      playTone('tap');
+      render();
+      timerInterval = setInterval(() => {
+        if (state.timer.remainingSec > 0) {
+          state.timer.remainingSec -= 1;
+          updateTimerDOM();
+        } else {
+          stopTimer();
+          playTone('alarm');
+          showToast('⏰ Discussion time is up! Proceed to Town Vote.', 'warning');
+          render();
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      state.timer.running = false;
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function resetTimer(seconds = 180) {
+      stopTimer();
+      state.timer.durationSec = seconds;
+      state.timer.remainingSec = seconds;
+      render();
+    }
+
+    function updateTimerDOM() {
+      const el = document.getElementById('timer-display-text');
+      const bar = document.getElementById('timer-progress-bar');
+      if (el) el.textContent = formatTime(state.timer.remainingSec);
+      if (bar) {
+        const pct = state.timer.durationSec > 0
+          ? (state.timer.remainingSec / state.timer.durationSec) * 100
+          : 0;
+        bar.style.width = `${pct}%`;
+      }
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    /*************************************************************************
+     * 9. MODALS
+     *************************************************************************/
+    function openModal(html) {
+      const backdrop = document.getElementById('modal-backdrop');
+      const content = document.getElementById('modal-content');
+      content.innerHTML = html;
+      backdrop.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      const backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.add('hidden');
+    }
+
+    function openRulesModal() {
+      playTone('tap');
+      openModal(`
+        <div class="flex items-center justify-between mb-4 pb-3 border-b border-white/10">
+          <h3 class="font-serif text-lg font-bold text-white">📜 Standard House Rules &amp; Roles</h3>
+          <button type="button" onclick="closeModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 text-sm font-bold">✕</button>
+        </div>
+        <div class="space-y-3 max-h-[65vh] overflow-y-auto pr-1 text-xs text-slate-300 leading-relaxed">
+          <div class="p-3 rounded-xl bg-emerald-950/30 border border-emerald-500/30">
+            <div class="font-bold text-emerald-300 mb-1">⚖️ 1 Mafia per 5 Players &amp; Faction Balance</div>
+            <p>By default, the Syndicate allows <strong>1 Mafia Team member per 5 players</strong> (4–9 players = 1 Mafia, 10–14 = 2 Mafia, 15+ = 3 Mafia), with a <strong>Custom</strong> toggle to adjust up to the Villager balance cap (<code class="text-emerald-200">Villagers ≥ Mafia Team</code>). When Mafia Team is 2, it is always <strong>1 Godfather + 1 Normal Mafia</strong>.</p>
+          </div>
+          <div class="p-3 rounded-xl bg-rose-950/20 border border-rose-500/30">
+            <div class="font-bold text-rose-300 mb-1">🎩 Godfather &amp; Mafia Team</div>
+            <p>Wakes each night to choose 1 target. If a <strong>Cop</strong> investigates the <strong>Godfather</strong>, the Moderator signals <strong>INNOCENT</strong>.</p>
+          </div>
+          <div class="p-3 rounded-xl bg-orange-950/20 border border-orange-500/30">
+            <div class="font-bold text-orange-300 mb-1">💣 Terrorist (Mafia-Aligned Bomber)</div>
+            <p>Plays with the Mafia (available when Max Mafia ≥ 3). Once per game during the <strong>Day phase</strong>, the Terrorist may publicly reveal and detonate—eliminating themselves and <strong>1 chosen player</strong>, immediately ending the Day.</p>
+          </div>
+          <div class="p-3 rounded-xl bg-sky-950/20 border border-sky-500/30">
+            <div class="font-bold text-sky-300 mb-1">🛡️ Cop (1 or 2 Investigators)</div>
+            <p>Wakes each night to point at 1 player. Moderator silently gives a thumbs-up (<strong>Innocent</strong>) or thumbs-down (<strong>Mafia</strong>).</p>
+          </div>
+          <div class="p-3 rounded-xl bg-emerald-950/20 border border-emerald-500/30">
+            <div class="font-bold text-emerald-300 mb-1">⚕️ Healer (Doctor)</div>
+            <p>Wakes each night to protect 1 player (including themselves) from a Mafia hit. Cannot save the same person two nights in a row when enabled.</p>
+          </div>
+          <div class="p-3 rounded-xl bg-purple-950/20 border border-purple-500/30">
+            <div class="font-bold text-purple-300 mb-1">🃏 Joker (Neutral Wildcard)</div>
+            <p>Wins immediately if the Town votes them out during the Day. Being killed at night by the Mafia or blown up by the Terrorist does <strong>not</strong> grant a Joker win.</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal()" class="mt-5 w-full py-3 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold">Done</button>
+      `);
+    }
+
+    function openDetonateModal() {
+      const alivePlayers = state.players.filter(p => p.alive);
+      const terrorist = alivePlayers.find(p => p.role === 'terrorist');
+      if (!terrorist) return;
+      const targets = alivePlayers.filter(p => p.id !== terrorist.id);
+      playTone('tap');
+      openModal(`
+        <div class="flex items-center justify-between mb-4 pb-3 border-b border-white/10">
+          <h3 class="font-serif text-lg font-bold text-orange-400">💥 Terrorist Self-Detonation</h3>
+          <button type="button" onclick="closeModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 text-sm font-bold">✕</button>
+        </div>
+        <p class="text-xs text-slate-300 mb-3">
+          <strong>${escapeHtml(terrorist.name)}</strong> reveals as the Terrorist! Select the <strong>1 player</strong> they eliminate along with themselves:
+        </p>
+        <div class="grid grid-cols-2 gap-2 max-h-60 overflow-y-auto mb-4">
+          ${targets.map(t => `
+            <button type="button" onclick="triggerTerroristDetonation('${t.id}')" class="p-3 rounded-xl bg-orange-950/30 hover:bg-orange-600 border border-orange-500/40 text-left text-xs font-bold text-white transition">
+              💥 ${escapeHtml(t.name)}
+            </button>
+          `).join('')}
+        </div>
+        <button type="button" onclick="closeModal()" class="w-full py-3 rounded-xl bg-white/15 hover:bg-white/25 text-slate-200 text-xs font-bold">Cancel</button>
+      `);
+    }
+
+    function openVoteOutModal(playerId) {
+      const target = state.players.find(p => p.id === playerId);
+      if (!target) return;
+      playTone('tap');
+      openModal(`
+        <div class="flex items-center justify-between mb-4 pb-3 border-b border-white/10">
+          <h3 class="font-serif text-lg font-bold text-white">⚖️ Confirm Town Elimination</h3>
+          <button type="button" onclick="closeModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 text-sm font-bold">✕</button>
+        </div>
+        <p class="text-xs text-slate-300 mb-4 leading-relaxed">
+          Has the Town voted to eliminate <strong>${escapeHtml(target.name)}</strong>?
+          ${target.role === 'joker' ? '<span class="block mt-2 p-2.5 rounded-xl bg-purple-950/50 border border-purple-500/40 text-purple-200 font-semibold">⚠️ Host Note: This player is the JOKER! Voting them out triggers a Joker Victory.</span>' : ''}
+        </p>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="closeModal()" class="py-3 rounded-xl bg-white/15 hover:bg-white/25 text-slate-200 text-xs font-bold">Cancel</button>
+          <button type="button" onclick="eliminateByDayVote('${target.id}')" class="py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">Eliminate ${escapeHtml(target.name)}</button>
+        </div>
+      `);
+    }
+
+    function confirmNewGame() {
+      playTone('tap');
+      openModal(`
+        <div class="flex items-center justify-between mb-4 pb-3 border-b border-white/10">
+          <h3 class="font-serif text-lg font-bold text-white">↺ Return to Setup?</h3>
+          <button type="button" onclick="closeModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 text-sm font-bold">✕</button>
+        </div>
+        <p class="text-xs text-slate-300 mb-4">This will end the current round and return to the setup lobby (player names stay kept).</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="closeModal()" class="py-3 rounded-xl bg-white/15 hover:bg-white/25 text-slate-200 text-xs font-bold">Keep Playing</button>
+          <button type="button" onclick="closeModal(); stopTimer(); state.players.forEach(p=>{p.role=null;p.alive=true;p.viewedRole=false;}); state.screen='setup'; saveState(); render();" class="py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">Yes, Setup Lobby</button>
+        </div>
+      `);
+    }
+
+    /*************************************************************************
+     * 10. VIEW RENDERERS
+     *************************************************************************/
+    function updateHeaderControls() {
+      const headerEl = document.getElementById('app-header');
+      const soundIcon = document.getElementById('sound-icon');
+      const soundLabel = document.getElementById('sound-label');
+      const nightMusicBtn = document.getElementById('btn-night-music');
+      const nightMusicLabel = document.getElementById('night-music-label');
+      const resetBtn = document.getElementById('btn-reset-header');
+      const isPlayerOnlyScreen = state.screen === 'join' || state.screen === 'playerView';
+
+      if (headerEl) {
+        headerEl.classList.toggle('hidden', isPlayerOnlyScreen);
+      }
+      if (nightMusicBtn) {
+        nightMusicBtn.className = `p-2.5 rounded-xl border transition flex items-center gap-1.5 text-xs font-bold ${state.ambientLoopActive ? 'bg-indigo-600 border-indigo-400 text-white shadow-lg shadow-indigo-950/60' : 'bg-indigo-500/15 border-indigo-500/40 hover:bg-indigo-500/25 text-indigo-200'}`;
+      }
+      if (nightMusicLabel) {
+        nightMusicLabel.textContent = state.ambientLoopActive ? 'Music Playing' : 'Night Music';
+      }
+      if (soundIcon) soundIcon.textContent = state.soundEnabled ? '🔊' : '🔇';
+      if (soundLabel) soundLabel.textContent = state.soundEnabled ? 'Audio On' : 'Muted';
+      if (resetBtn) {
+        const showReset = (state.screen === 'reveal' || state.screen === 'game') && (!state.room.code || state.room.isHost);
+        resetBtn.classList.toggle('hidden', !showReset);
+      }
+    }
+
+    function render() {
+      updateHeaderControls();
+      const container = document.getElementById('screen-container');
+      if (!container) return;
+
+      if (state.screen === 'home') {
+        container.innerHTML = renderHomeLandingScreen();
+      } else if (state.screen === 'join') {
+        container.innerHTML = renderJoinRoomScreen();
+      } else if (state.screen === 'playerView') {
+        container.innerHTML = renderPlayerClientScreen();
+      } else if (state.screen === 'setup') {
+        container.innerHTML = renderSetupScreen();
+      } else if (state.screen === 'reveal') {
+        container.innerHTML = renderRevealScreen();
+      } else if (state.screen === 'game') {
+        container.innerHTML = renderGameScreen();
+      }
+      mountRoomQRCodes();
+    }
+
+    /* ---------------- SCREEN 0: MODE LANDING ---------------- */
+    function renderHomeLandingScreen() {
+      return `
+        <div class="max-w-3xl mx-auto py-4 sm:py-8 space-y-6">
+          <div class="noir-card rounded-3xl p-6 sm:p-8 border border-white/10 text-center space-y-3">
+            <span class="inline-block text-[10px] font-mono uppercase tracking-widest px-3 py-1 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30">
+              Live Sync + Solo God Mode
+            </span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white">Choose Your Table Role</h2>
+            <p class="text-xs sm:text-sm text-slate-400 max-w-lg mx-auto leading-relaxed">
+              Host a live room so players join on their own phones and receive secret role cards automatically—or run the table solo in God Mode.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <button onclick="hostCreateLiveRoom()" class="noir-card rounded-3xl p-6 border border-rose-500/40 hover:border-rose-400 text-left transition group shadow-xl shadow-rose-950/30">
+              <div class="w-12 h-12 rounded-2xl bg-rose-600/20 border border-rose-500/40 flex items-center justify-center text-2xl mb-4 group-hover:scale-105 transition">
+                🎩
+              </div>
+              <div class="text-[10px] font-mono uppercase tracking-widest text-rose-400">Moderator // Live Room</div>
+              <h3 class="font-serif text-xl font-bold text-white mt-0.5">Create Live Room</h3>
+              <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                Generate a 4-digit Room Code &amp; QR code. Players join on their phones, you deal roles straight to their screens, and track everything live.
+              </p>
+              <div class="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-rose-300">
+                <span>Start Hosting</span>
+                <span>→</span>
+              </div>
+            </button>
+
+            <button onclick="openJoinRoomScreen()" class="noir-card rounded-3xl p-6 border border-sky-500/40 hover:border-sky-400 text-left transition group shadow-xl shadow-sky-950/30">
+              <div class="w-12 h-12 rounded-2xl bg-sky-600/20 border border-sky-500/40 flex items-center justify-center text-2xl mb-4 group-hover:scale-105 transition">
+                📲
+              </div>
+              <div class="text-[10px] font-mono uppercase tracking-widest text-sky-400">Player // Join Table</div>
+              <h3 class="font-serif text-xl font-bold text-white mt-0.5">Join a Room</h3>
+              <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                Enter the Room Code shared by your Moderator to join the lobby and view your secret role card &amp; abilities on your screen.
+              </p>
+              <div class="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-sky-300">
+                <span>Enter Room Code</span>
+                <span>→</span>
+              </div>
+            </button>
+          </div>
+
+          <div class="noir-card rounded-2xl p-5 border border-amber-500/30 hover:border-amber-400/50 flex flex-wrap items-center justify-between gap-4 transition">
+            <div class="flex items-center gap-3.5">
+              <div class="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-center text-xl shrink-0">
+                👑
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <div class="text-sm font-serif font-bold text-white">God Mode (Solo Moderator Deck)</div>
+                  <span class="text-[9px] font-mono uppercase px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">Offline</span>
+                </div>
+                <div class="text-xs text-slate-400 mt-0.5">Run the classic Moderator Command Center solo on your device with physical cards or auto-assigned roles.</div>
+              </div>
+            </div>
+            <button onclick="enterGodMode()" class="px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-xs font-bold text-amber-200 transition">
+              Launch God Mode →
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ---------------- SCREEN 0B: PLAYER JOIN ROOM FORM ---------------- */
+    function renderJoinRoomScreen() {
+      const connecting = state.room.syncStatus === 'connecting';
+      return `
+        <div class="max-w-md mx-auto py-4 sm:py-8">
+          <div class="noir-card rounded-3xl p-6 sm:p-8 border border-sky-500/30 space-y-5">
+            <div class="flex items-center justify-between">
+              <button onclick="state.screen='home'; render();" class="text-xs text-slate-400 hover:text-white transition">← Back</button>
+              <span class="text-[10px] font-mono uppercase tracking-widest text-sky-400">Player Portal</span>
+            </div>
+
+            <div class="text-center">
+              <div class="text-4xl mb-2">🎭</div>
+              <h2 class="font-serif text-2xl font-bold text-white">Join Game Room</h2>
+              <p class="text-xs text-slate-400 mt-1">Enter the 4-digit Room Code shown on your Moderator's phone.</p>
+            </div>
+
+            <form onsubmit="event.preventDefault(); joinLiveRoomAsPlayer(this.roomCode.value, this.playerName.value);" class="space-y-4">
+              <div>
+                <label class="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-1.5">Room Code</label>
+                <input
+                  name="roomCode"
+                  type="text"
+                  inputmode="numeric"
+                  maxlength="6"
+                  value="${escapeHtml(state.room.code || '')}"
+                  placeholder="e.g. 4829"
+                  required
+                  class="w-full bg-black/50 border border-white/15 focus:border-sky-400 rounded-2xl px-4 py-3.5 text-center font-mono text-2xl font-bold tracking-[0.35em] text-white placeholder-slate-600 outline-none"
+                />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-1.5">Your Name</label>
+                <input
+                  name="playerName"
+                  type="text"
+                  maxlength="22"
+                  value="${escapeHtml(state.room.myPlayerName || '')}"
+                  placeholder="Enter your name..."
+                  required
+                  class="w-full bg-black/50 border border-white/15 focus:border-sky-400 rounded-2xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none"
+                />
+              </div>
+
+              <button type="submit" ${connecting ? 'disabled' : ''} class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-sky-600 to-sky-500 hover:from-sky-500 hover:to-sky-400 disabled:opacity-50 text-white font-serif font-bold tracking-wider text-sm shadow-xl shadow-sky-950/50 transition">
+                ${connecting ? 'Connecting to Room...' : 'Join Table →'}
+              </button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ---------------- SCREEN 0C: PLAYER LIVE SCREEN ---------------- */
+    function renderPlayerClientScreen() {
+      const me = getMyPlayerRecord();
+      const code = state.room.code || '----';
+      const revealed = state.playerClient.cardRevealed;
+
+      if (!me) {
+        return `
+          <div class="min-h-[82vh] flex flex-col items-center justify-center max-w-md mx-auto">
+            <div class="w-full noir-card rounded-3xl p-8 border border-white/10 text-center space-y-4">
+              <div class="text-4xl animate-pulse">⏳</div>
+              <h3 class="font-serif text-xl font-bold text-white">Wait for the God to deal roles...</h3>
+              <p class="text-xs text-slate-400">Syncing with Room ${escapeHtml(code)}...</p>
+              <button onclick="leaveLiveRoomToHome()" class="px-4 py-2 rounded-xl bg-white/10 text-xs font-bold text-slate-300">Leave Room</button>
+            </div>
+          </div>
+        `;
+      }
+
+      const roleDef = me.role ? ROLES[me.role] : null;
+      const mafiaTeammates = (roleDef && roleDef.faction === 'mafia')
+        ? state.players.filter(p => p.id !== me.id && p.role && ROLES[p.role].faction === 'mafia')
+        : [];
+
+      return `
+        <div class="min-h-[84vh] flex flex-col justify-center max-w-md mx-auto space-y-4">
+          <div class="flex items-center justify-between px-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full ${state.room.syncStatus === 'live' ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}"></span>
+              <span class="font-mono text-xs text-slate-400">Room <strong class="text-white">${escapeHtml(code)}</strong> • <strong class="text-slate-200">${escapeHtml(me.name)}</strong></span>
+            </div>
+            <button onclick="leaveLiveRoomToHome()" class="text-[11px] text-slate-500 hover:text-rose-400 transition">Leave</button>
+          </div>
+
+          ${!roleDef ? `
+            <div class="noir-card rounded-3xl p-8 sm:p-10 border border-white/10 text-center space-y-5 shadow-2xl">
+              <div class="w-20 h-20 mx-auto rounded-3xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-4xl animate-pulse">
+                🎩
+              </div>
+              <div class="space-y-2">
+                <span class="text-[10px] font-mono uppercase tracking-widest text-rose-400">Connected • ${escapeHtml(me.name)}</span>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white leading-snug">
+                  Wait for the God to deal roles...
+                </h2>
+                <p class="text-xs text-slate-400 max-w-xs mx-auto leading-relaxed">
+                  Keep this screen open. Your secret role card and description will appear here automatically once dealt.
+                </p>
+              </div>
+            </div>
+          ` : `
+            <div class="noir-card rounded-3xl p-6 sm:p-8 border ${revealed ? roleDef.glowClass : 'border-white/15'} text-center space-y-5 shadow-2xl">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-mono uppercase tracking-widest text-slate-400">Your Secret Role</span>
+                <button onclick="togglePlayerCardPrivacy()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-slate-200 transition">
+                  ${revealed ? '🙈 Hide' : '👁️ Peek'}
+                </button>
+              </div>
+
+              ${!revealed ? `
+                <div onclick="togglePlayerCardPrivacy()" class="cursor-pointer py-14 px-6 rounded-2xl bg-black/60 border border-dashed border-white/15 hover:border-rose-500/40 transition">
+                  <div class="text-4xl mb-2">🕵️</div>
+                  <div class="font-serif text-lg font-bold text-white">Role Shielded</div>
+                  <p class="text-xs text-slate-400 mt-1">Tap here to reveal your role privately.</p>
+                </div>
+              ` : `
+                <div class="p-6 rounded-2xl bg-black/60 border border-white/10 space-y-3.5">
+                  <div class="w-24 h-24 mx-auto">${roleDef.svg}</div>
+                  <div class="inline-block px-3 py-1 rounded-full text-[11px] font-mono border ${roleDef.bgBadge}">
+                    ${roleDef.alignmentLabel}
+                  </div>
+                  <h2 class="font-serif text-3xl font-bold ${roleDef.colorClass}">${roleDef.name}</h2>
+                  <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                    ${roleDef.shortDesc}
+                  </p>
+
+                  ${mafiaTeammates.length > 0 ? `
+                    <div class="mt-4 pt-3.5 border-t border-rose-500/25">
+                      <div class="text-[10px] font-mono uppercase tracking-widest text-rose-400 mb-2">🎩 Your Mafia Partners</div>
+                      <div class="flex flex-wrap justify-center gap-1.5">
+                        ${mafiaTeammates.map(ally => `
+                          <span class="px-2.5 py-1 rounded-xl bg-rose-950/60 border border-rose-500/40 text-xs font-bold text-rose-200">
+                            ${escapeHtml(ally.name)} (${ROLES[ally.role].name})
+                          </span>
+                        `).join('')}
+                      </div>
+                    </div>
+                  ` : ''}
+                </div>
+              `}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    /* ---------------- SCREEN 1: SETUP HTML ---------------- */
+    function renderSetupScreen() {
+      const status = getValidationStatus();
+      const {
+        N,
+        maxMafiaTeam,
+        mafiaTeamTotal,
+        villagersCount,
+        missingSeats,
+        isRatioLocked,
+        parityCap
+      } = status;
+
+      const isTwoMafiaLocked = mafiaTeamTotal === 2;
+      const canEnableTerrorist = maxMafiaTeam >= 3;
+      const isLiveHost = state.playMode === 'liveRoom' && state.room.isHost && state.room.code;
+
+      return `
+        <div class="space-y-5">
+          ${isLiveHost ? `
+            <div class="noir-card rounded-3xl p-5 border border-rose-500/40 bg-gradient-to-r from-rose-950/30 via-slate-900 to-sky-950/20 flex flex-wrap items-center justify-between gap-4">
+              <div class="flex items-center gap-4">
+                <button type="button" onclick="openRoomQrModal()" title="Tap to enlarge QR code" class="p-2 rounded-2xl bg-white shadow-lg border-2 border-rose-500/40 hover:scale-105 transition shrink-0">
+                  <div id="room-qr-inline" class="w-28 h-28 flex items-center justify-center"></div>
+                </button>
+                <div class="space-y-1.5">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="w-2 h-2 rounded-full ${state.room.syncStatus === 'live' ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}"></span>
+                    <span class="text-xs font-bold text-white">Scan QR or Enter Room Code</span>
+                    <span class="px-2.5 py-0.5 rounded-lg bg-black/60 border border-rose-500/40 font-mono text-sm font-bold tracking-widest text-rose-300">${escapeHtml(state.room.code)}</span>
+                  </div>
+                  <p class="text-xs text-slate-300 max-w-md leading-relaxed">
+                    Players can scan this QR code with their phone camera to open the web app directly into Room <strong class="font-mono text-white">${escapeHtml(state.room.code)}</strong>.
+                  </p>
+                  <div class="flex flex-wrap items-center gap-2 pt-1">
+                    <button type="button" onclick="openRoomQrModal()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-bold transition">
+                      🔍 Enlarge QR
+                    </button>
+                    <button type="button" onclick="copyRoomInvite('${escapeHtml(state.room.code)}')" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shadow-lg transition">
+                      📋 Copy Link
+                    </button>
+                    <button type="button" onclick="leaveLiveRoomToHome()" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-400 text-xs font-semibold transition">
+                      Exit
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ` : `
+            <div class="flex items-center justify-between">
+              <button onclick="state.screen='home'; render();" class="text-xs text-slate-400 hover:text-white transition">← Back to Mode Select</button>
+              <span class="text-[11px] font-mono text-amber-300">👑 God Mode (Solo Moderator Deck)</span>
+            </div>
+          `}
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- LEFT COLUMN: TOTAL PLAYERS & ROSTER -->
+          <div class="lg:col-span-6 space-y-5">
+            <div class="noir-card rounded-3xl p-5 sm:p-6 border border-white/10">
+              <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <span class="text-[10px] font-mono uppercase tracking-widest text-rose-400">Step 1 // Headcount</span>
+                  <h2 class="font-serif text-lg font-bold text-white mt-0.5">Total Players Playing</h2>
+                  <p class="text-xs text-slate-400 mt-0.5">
+                    ${isRatioLocked ? `1 Mafia per 5 players → ${maxMafiaTeam} Mafia allowed` : `Custom mode → up to ${parityCap} Mafia allowed`}
+                  </p>
+                </div>
+
+                <div class="flex items-center gap-2 bg-black/40 p-1.5 rounded-2xl border border-white/10">
+                  <button onclick="setTotalPlayers(${N - 1})" ${N <= 4 ? 'disabled' : ''} class="w-10 h-10 rounded-xl bg-white/5 hover:bg-white/15 disabled:opacity-30 text-white font-bold text-lg transition">−</button>
+                  <div class="w-14 text-center">
+                    <div class="font-mono text-2xl font-bold text-white">${N}</div>
+                    <div class="text-[9px] font-mono uppercase tracking-wider text-slate-400">Seats</div>
+                  </div>
+                  <button onclick="setTotalPlayers(${N + 1})" ${N >= 24 ? 'disabled' : ''} class="w-10 h-10 rounded-xl bg-white/5 hover:bg-white/15 disabled:opacity-30 text-white font-bold text-lg transition">+</button>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 mt-4 pt-4 border-t border-white/10">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[11px] text-slate-400 mr-1">Quick Fill:</span>
+                  ${[5, 8, 10, 15].map(cnt => `
+                    <button onclick="loadSamplePlayers(${cnt})" class="px-2.5 py-1 rounded-lg text-xs font-mono transition ${N === cnt && state.players.length === cnt ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40' : 'bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10'}">${cnt}p</button>
+                  `).join('')}
+                </div>
+                ${missingSeats > 0 ? `
+                  <button onclick="fillRemainingSeats()" class="px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 text-xs font-medium transition">
+                    + Auto-fill ${missingSeats} seat${missingSeats > 1 ? 's' : ''}
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+
+            <div class="noir-card rounded-3xl p-5 sm:p-6 border border-white/10">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="font-serif text-base font-bold text-white">
+                    ${isLiveHost ? `Connected Lobby (${state.players.length}/${N})` : `Player Roster (${state.players.length}/${N})`}
+                  </h3>
+                  <p class="text-xs text-slate-400">
+                    ${isLiveHost ? 'Players appear here automatically as they join, or add manual names below.' : 'Tap any name to rename or add players below.'}
+                  </p>
+                </div>
+                ${state.players.length > 0 ? `
+                  <button onclick="clearAllPlayers()" class="text-xs text-slate-400 hover:text-rose-400 transition">Clear All</button>
+                ` : ''}
+              </div>
+
+              <form onsubmit="event.preventDefault(); addPlayer(this.playerName.value); this.playerName.value='';" class="flex gap-2 mb-4">
+                <input
+                  id="new-player-input"
+                  name="playerName"
+                  type="text"
+                  maxlength="22"
+                  placeholder="Enter player name..."
+                  class="flex-1 bg-black/50 border border-white/10 focus:border-rose-500/50 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition"
+                />
+                <button type="submit" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold tracking-wide transition shadow-lg shadow-rose-950/50">
+                  + Add
+                </button>
+              </form>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[340px] overflow-y-auto pr-1">
+                ${state.players.map((p, idx) => `
+                  <div class="flex items-center gap-2 bg-white/[0.03] hover:bg-white/[0.06] border ${p.joinedOnline ? 'border-emerald-500/30' : 'border-white/10'} rounded-xl px-3 py-2 transition group">
+                    <span class="font-mono text-[11px] text-slate-500 w-5">${idx + 1}.</span>
+                    ${p.joinedOnline ? `<span title="Connected on their phone" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>` : ''}
+                    <input
+                      type="text"
+                      value="${escapeHtml(p.name)}"
+                      onchange="editPlayerName('${p.id}', this.value)"
+                      class="flex-1 bg-transparent text-sm text-slate-100 font-medium outline-none focus:text-rose-300 min-w-0"
+                    />
+                    <button onclick="removePlayer('${p.id}')" title="Remove Player" class="text-slate-500 hover:text-rose-400 p-1 rounded-lg transition">✕</button>
+                  </div>
+                `).join('')}
+
+                ${Array.from({ length: missingSeats }).map((_, i) => `
+                  <div class="flex items-center gap-2 bg-black/20 border border-dashed border-white/10 rounded-xl px-3 py-2 text-slate-500">
+                    <span class="font-mono text-[11px] w-5">${state.players.length + i + 1}.</span>
+                    <span class="text-xs italic">${isLiveHost ? 'Waiting for player...' : `Player ${state.players.length + i + 1} (Auto)`}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN: FACTION & ROLE CONFIGURATION -->
+          <div class="lg:col-span-6 space-y-5">
+            <div class="noir-card rounded-3xl p-5 sm:p-6 border ${status.valid ? 'border-emerald-500/30' : 'border-rose-500/40'}">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-[10px] font-mono uppercase tracking-widest text-slate-400">Live Faction Balance</span>
+                <span class="text-xs font-mono px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30">
+                  Max Mafia Cap: ${maxMafiaTeam}
+                </span>
+              </div>
+
+              <div class="grid grid-cols-4 gap-2 text-center mb-3">
+                <div class="p-2.5 rounded-2xl bg-rose-950/30 border border-rose-500/30">
+                  <div class="font-mono text-lg font-bold text-rose-400">${mafiaTeamTotal}</div>
+                  <div class="text-[10px] uppercase tracking-wider text-rose-200/80">Mafia Team</div>
+                </div>
+                <div class="p-2.5 rounded-2xl bg-slate-800/40 border border-slate-400/20">
+                  <div class="font-mono text-lg font-bold text-white">${villagersCount}</div>
+                  <div class="text-[10px] uppercase tracking-wider text-slate-300">Villagers</div>
+                </div>
+                <div class="p-2.5 rounded-2xl bg-sky-950/30 border border-sky-500/30">
+                  <div class="font-mono text-lg font-bold text-sky-400">${state.config.copCount + (state.config.healer ? 1 : 0)}</div>
+                  <div class="text-[10px] uppercase tracking-wider text-sky-200/80">Town Spec.</div>
+                </div>
+                <div class="p-2.5 rounded-2xl bg-purple-950/30 border border-purple-500/30">
+                  <div class="font-mono text-lg font-bold text-purple-400">${state.config.joker ? 1 : 0}</div>
+                  <div class="text-[10px] uppercase tracking-wider text-purple-200/80">Joker</div>
+                </div>
+              </div>
+
+              <div class="text-xs ${status.valid ? 'text-emerald-300' : 'text-rose-300'} flex items-center gap-2">
+                <span>${status.valid ? '✓' : '⚠'}</span>
+                <span>${status.message}</span>
+              </div>
+            </div>
+
+            <div class="noir-card rounded-3xl p-5 sm:p-6 border border-white/10 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="text-[10px] font-mono uppercase tracking-widest text-rose-400">Step 2 // Role Deck</span>
+                  <h2 class="font-serif text-lg font-bold text-white">Character Lineup</h2>
+                </div>
+                <div class="flex items-center gap-1.5 bg-black/40 px-2.5 py-1.5 rounded-xl border border-white/10">
+                  <span class="text-[11px] text-slate-400 mr-1">Mafia Size:</span>
+                  <button onclick="stepMafiaTeamCount(-1)" ${mafiaTeamTotal <= 1 ? 'disabled' : ''} class="w-6 h-6 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-30 text-white text-xs font-bold">−</button>
+                  <span class="font-mono text-sm font-bold text-rose-400 w-5 text-center">${mafiaTeamTotal}</span>
+                  <button onclick="stepMafiaTeamCount(1)" ${mafiaTeamTotal >= maxMafiaTeam ? 'disabled' : ''} class="w-6 h-6 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-30 text-white text-xs font-bold">+</button>
+                </div>
+              </div>
+
+              <div class="p-2.5 rounded-2xl bg-black/40 border border-white/10 flex flex-wrap items-center justify-between gap-2">
+                <div class="text-[11px] text-slate-300">
+                  <span class="font-semibold text-white">Mafia Ratio Rule:</span>
+                  <span class="text-slate-400 ml-1">${isRatioLocked ? '1 per 5 players' : 'Custom (up to balance cap)'}</span>
+                </div>
+                <div class="flex items-center gap-1 bg-white/5 p-1 rounded-xl border border-white/10">
+                  <button onclick="setMafiaRuleMode('1per5')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${isRatioLocked ? 'bg-rose-600 text-white shadow' : 'text-slate-400 hover:text-white'}">
+                    1 per 5
+                  </button>
+                  <button onclick="setMafiaRuleMode('custom')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${!isRatioLocked ? 'bg-amber-600 text-white shadow' : 'text-slate-400 hover:text-white'}">
+                    Custom
+                  </button>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-rose-950/15 border border-rose-500/25 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold uppercase tracking-wider text-rose-300">🎩 Mafia Syndicate (${mafiaTeamTotal}/${maxMafiaTeam})</span>
+                  ${isTwoMafiaLocked ? `<span class="text-[10px] font-mono text-amber-300 bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 rounded-full">Locked: 1 GF + 1 Mafia</span>` : ''}
+                </div>
+
+                <div class="flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 shrink-0">${ROLES.godfather.svg}</div>
+                    <div>
+                      <div class="text-sm font-semibold text-white">Godfather</div>
+                      <div class="text-[11px] text-slate-400">Scans Innocent to Cops</div>
+                    </div>
+                  </div>
+                  <button onclick="toggleConfigBool('godfather')" ${mafiaTeamTotal >= 2 ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${state.config.godfather ? 'bg-rose-600 text-white' : 'bg-white/10 text-slate-400'} ${mafiaTeamTotal >= 2 ? 'opacity-80 cursor-not-allowed' : ''}">
+                    ${state.config.godfather ? (mafiaTeamTotal >= 2 ? 'Required' : 'Active') : 'Off'}
+                  </button>
+                </div>
+
+                <div class="flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 shrink-0">${ROLES.mafia.svg}</div>
+                    <div>
+                      <div class="text-sm font-semibold text-white">Normal Mafia</div>
+                      <div class="text-[11px] text-slate-400">Standard Syndicate operatives</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button onclick="stepNormalMafiaCount(-1)" ${mafiaTeamTotal <= 1 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-30 text-white text-xs font-bold">−</button>
+                    <span class="font-mono text-sm font-bold text-white w-5 text-center">${state.config.mafiaCount}</span>
+                    <button onclick="stepNormalMafiaCount(1)" ${mafiaTeamTotal >= maxMafiaTeam ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-30 text-white text-xs font-bold">+</button>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 shrink-0">${ROLES.terrorist.svg}</div>
+                    <div>
+                      <div class="text-sm font-semibold text-white">Terrorist (Bomber)</div>
+                      <div class="text-[11px] text-slate-400">${canEnableTerrorist ? '1-time Day self-detonation' : 'Requires Max Mafia ≥ 3'}</div>
+                    </div>
+                  </div>
+                  <button onclick="toggleConfigBool('terrorist')" ${!canEnableTerrorist ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${state.config.terrorist ? 'bg-orange-600 text-white' : 'bg-white/10 text-slate-400'} ${!canEnableTerrorist ? 'opacity-40 cursor-not-allowed' : ''}">
+                    ${state.config.terrorist ? 'Active' : 'Off'}
+                  </button>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-sky-950/15 border border-sky-500/20 space-y-3">
+                <div class="text-xs font-bold uppercase tracking-wider text-sky-300">🛡️ Town &amp; Neutral Roles</div>
+
+                <div class="flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 shrink-0">${ROLES.cop.svg}</div>
+                    <div>
+                      <div class="text-sm font-semibold text-white">Cops (Detectives)</div>
+                      <div class="text-[11px] text-slate-400">1 or 2 night investigators</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button onclick="stepConfigCount('copCount', -1, 0, 2)" ${state.config.copCount <= 0 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-30 text-white text-xs font-bold">−</button>
+                    <span class="font-mono text-sm font-bold text-sky-300 w-5 text-center">${state.config.copCount}</span>
+                    <button onclick="stepConfigCount('copCount', 1, 0, 2)" ${state.config.copCount >= 2 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-30 text-white text-xs font-bold">+</button>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 shrink-0">${ROLES.healer.svg}</div>
+                    <div>
+                      <div class="text-sm font-semibold text-white">Healer (Doctor)</div>
+                      <div class="text-[11px] text-slate-400">Protects 1 player each night</div>
+                    </div>
+                  </div>
+                  <button onclick="toggleConfigBool('healer')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${state.config.healer ? 'bg-emerald-600 text-white' : 'bg-white/10 text-slate-400'}">
+                    ${state.config.healer ? 'Active' : 'Off'}
+                  </button>
+                </div>
+
+                <div class="flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 shrink-0">${ROLES.joker.svg}</div>
+                    <div>
+                      <div class="text-sm font-semibold text-white">Joker</div>
+                      <div class="text-[11px] text-slate-400">Wins if voted out during Day</div>
+                    </div>
+                  </div>
+                  <button onclick="toggleConfigBool('joker')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${state.config.joker ? 'bg-purple-600 text-white' : 'bg-white/10 text-slate-400'}">
+                    ${state.config.joker ? 'Active' : 'Off'}
+                  </button>
+                </div>
+
+                <div class="flex items-center justify-between gap-3 pt-2 border-t border-white/10">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 shrink-0">${ROLES.villager.svg}</div>
+                    <div>
+                      <div class="text-sm font-semibold text-white">Villagers (Auto-Filled)</div>
+                      <div class="text-[11px] text-slate-400">Guaranteed ≥ Mafia Team (${mafiaTeamTotal})</div>
+                    </div>
+                  </div>
+                  <span class="font-mono text-base font-bold text-white px-3 py-1 rounded-xl bg-white/10">${villagersCount}</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <button onclick="setAssignmentMode('auto')" class="p-3 rounded-2xl border text-left transition ${state.config.assignmentMode === 'auto' ? 'bg-rose-500/15 border-rose-500/50 text-white' : 'bg-white/[0.03] border-white/10 text-slate-400 hover:bg-white/[0.06]'}">
+                  <div class="text-xs font-bold">🎲 Digital Deal</div>
+                  <div class="text-[10px] opacity-80 mt-0.5">${isLiveHost ? 'Send straight to player phones' : 'Auto-shuffle roles for God'}</div>
+                </button>
+                <button onclick="setAssignmentMode('manual')" class="p-3 rounded-2xl border text-left transition ${state.config.assignmentMode === 'manual' ? 'bg-sky-500/15 border-sky-500/50 text-white' : 'bg-white/[0.03] border-white/10 text-slate-400 hover:bg-white/[0.06]'}">
+                  <div class="text-xs font-bold">🃏 Physical Cards</div>
+                  <div class="text-[10px] opacity-80 mt-0.5">Host logs dealt cards</div>
+                </button>
+              </div>
+
+              <button onclick="proceedFromSetup()" ${!status.valid ? 'disabled' : ''} class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 disabled:opacity-40 text-white font-serif font-bold tracking-wider text-sm shadow-xl shadow-rose-950/60 transition">
+                ${isLiveHost
+                  ? '🚀 Deal Roles to Players →'
+                  : state.config.assignmentMode === 'auto'
+                    ? '👑 Deal Roles & Start Night 1 →'
+                    : '🃏 Log Physical Cards →'}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ---------------- SCREEN 1.5: LIVE HOST CHECK-IN OR MANUAL CARD ENTRY ---------------- */
+    function renderRevealScreen() {
+      const isLiveHost = state.playMode === 'liveRoom' && state.room.isHost && state.room.code;
+
+      if (isLiveHost) {
+        const viewedCount = state.players.filter(p => p.viewedRole).length;
+        return `
+          <div class="max-w-3xl mx-auto space-y-6">
+            <div class="noir-card rounded-3xl p-6 border border-emerald-500/35 text-center space-y-2">
+              <span class="text-[10px] font-mono uppercase tracking-widest text-emerald-400">Live Room ${escapeHtml(state.room.code)} // Dealt</span>
+              <h2 class="font-serif text-2xl font-bold text-white">Roles Sent to Players' Phones!</h2>
+              <p class="text-xs text-slate-300 max-w-md mx-auto">
+                Every connected player can now see their secret role card and description directly on their screen. Watch live check-ins below before starting Night 1.
+              </p>
+              <div class="pt-2 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-xs font-mono text-emerald-300">
+                <span>Confirmed Seen: ${viewedCount} / ${state.players.length}</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+              ${state.players.map(p => {
+                const seen = !!p.viewedRole;
+                return `
+                  <div class="p-4 rounded-2xl noir-card border ${seen ? 'border-emerald-500/40 bg-emerald-950/15' : 'border-white/10'} text-center">
+                    <div class="text-lg mb-1">${seen ? '✅' : p.joinedOnline ? '📲' : '🎴'}</div>
+                    <div class="text-sm font-bold text-white truncate">${escapeHtml(p.name)}</div>
+                    <div class="text-[10px] font-mono mt-1 ${seen ? 'text-emerald-400' : 'text-amber-300'}">
+                      ${seen ? 'Role Viewed' : p.joinedOnline ? 'Viewing...' : 'Manual Seat'}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <button onclick="state.screen='setup'; saveState(); render();" class="px-4 py-3 rounded-2xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-semibold">
+                ← Re-Deal / Setup
+              </button>
+              <button onclick="startNightOne()" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 text-white font-serif font-bold text-sm shadow-xl shadow-rose-950/60 transition">
+                🌙 Begin Night 1 →
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      const expectedDeck = getRoleDeck();
+      const roleCounts = expectedDeck.reduce((acc, k) => {
+        acc[k] = (acc[k] || 0) + 1;
+        return acc;
+      }, {});
+      const availableRoleKeys = Object.keys(roleCounts);
+
+      return `
+        <div class="max-w-4xl mx-auto space-y-6">
+          <div class="noir-card rounded-3xl p-6 border border-white/10">
+            <span class="text-[10px] font-mono uppercase tracking-widest text-sky-400">Physical Deck Sync</span>
+            <h2 class="font-serif text-xl font-bold text-white mt-1">Assign Dealt Roles</h2>
+            <p class="text-xs text-slate-400 mt-1">Select the role each player drew from your physical deck. Required counts:</p>
+            <div class="flex flex-wrap gap-2 mt-3">
+              ${availableRoleKeys.map(k => {
+                const assigned = state.players.filter(p => p.role === k).length;
+                const req = roleCounts[k];
+                const match = assigned === req;
+                return `
+                  <span class="px-2.5 py-1 rounded-xl text-xs font-mono border ${match ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300' : 'bg-amber-500/15 border-amber-500/40 text-amber-200'}">
+                    ${ROLES[k].name}: ${assigned}/${req}
+                  </span>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${state.players.map(p => `
+              <div class="noir-card rounded-2xl p-3.5 border border-white/10 flex items-center justify-between gap-3">
+                <span class="text-sm font-bold text-white truncate">${escapeHtml(p.name)}</span>
+                <select onchange="setManualPlayerRole('${p.id}', this.value)" class="bg-black/60 border border-white/15 rounded-xl px-3 py-1.5 text-xs text-white outline-none focus:border-sky-400">
+                  ${availableRoleKeys.map(k => `
+                    <option value="${k}" ${p.role === k ? 'selected' : ''}>${ROLES[k].name}</option>
+                  `).join('')}
+                </select>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="flex items-center justify-between gap-3">
+            <button onclick="state.screen='setup'; saveState(); render();" class="px-4 py-3 rounded-2xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-semibold">
+              ← Back to Setup
+            </button>
+            <button onclick="startNightOne()" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 text-white font-serif font-bold text-sm shadow-xl transition">
+              🌙 Begin Night 1 →
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ---------------- SCREEN 2: MODERATOR COMMAND CENTER ---------------- */
+    function renderGameScreen() {
+      const { round, phase, logs, masterRevealed } = state.game;
+      const alivePlayers = state.players.filter(p => p.alive);
+      const aliveMafia = alivePlayers.filter(p => ROLES[p.role].faction === 'mafia');
+      const aliveTown = alivePlayers.filter(p => ROLES[p.role].faction === 'town');
+      const aliveNeutral = alivePlayers.filter(p => ROLES[p.role].faction === 'neutral');
+
+      const isNight = phase === 'night';
+
+      return `
+        <div class="space-y-6">
+          <div class="rounded-3xl p-5 sm:p-6 border border-white/10 ${isNight ? 'sky-night' : 'sky-day'} flex flex-wrap items-center justify-between gap-4 shadow-2xl">
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 rounded-2xl bg-white/5 border border-white/15 flex items-center justify-center text-2xl">
+                ${phase === 'night' ? '🌙' : phase === 'morning' ? '🌅' : phase === 'day' ? '☀️' : '🏆'}
+              </div>
+              <div>
+                <div class="text-[10px] font-mono uppercase tracking-widest ${isNight ? 'text-indigo-300' : 'text-amber-300'}">
+                  Round ${round} // ${phase.toUpperCase()} PHASE
+                </div>
+                <h2 class="font-serif text-xl sm:text-2xl font-bold text-white">
+                  ${phase === 'night' ? 'City Sleeps — Night Actions' : phase === 'morning' ? 'Dawn Report' : phase === 'day' ? 'Town Square Tribunal' : 'Match Concluded'}
+                </h2>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 text-xs font-mono">
+              <span class="px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300">Mafia: ${aliveMafia.length}</span>
+              <span class="px-3 py-1.5 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-300">Town: ${aliveTown.length}</span>
+              ${aliveNeutral.length > 0 ? `<span class="px-3 py-1.5 rounded-xl bg-purple-500/15 border border-purple-500/30 text-purple-300">Joker: ${aliveNeutral.length}</span>` : ''}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-7 space-y-6">
+              ${phase === 'night' ? renderNightWizard(alivePlayers) : ''}
+              ${phase === 'morning' ? renderMorningReport() : ''}
+              ${phase === 'day' ? renderDayTribunal(alivePlayers) : ''}
+              ${phase === 'gameover' ? renderGameOverCard() : ''}
+
+              <!-- INLINE MODERATOR SOUNDBOARD -->
+              <div class="noir-card rounded-3xl p-5 border border-amber-500/25">
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="font-serif text-sm font-bold text-amber-300 uppercase tracking-wider">🎛️ Moderator Soundboard</h3>
+                  <span class="text-[10px] font-mono text-slate-400">Tap any pad for instant FX</span>
+                </div>
+                ${renderSoundboardGridHtml()}
+              </div>
+
+              <div class="noir-card rounded-3xl p-5 border border-white/10">
+                <h3 class="font-serif text-sm font-bold text-white uppercase tracking-wider mb-3">📜 Moderator Chronicle</h3>
+                <div class="space-y-2 max-h-56 overflow-y-auto pr-1">
+                  ${logs.length === 0 ? `<p class="text-xs text-slate-500">No events logged yet.</p>` : logs.map(item => `
+                    <div class="flex items-start justify-between gap-3 text-xs p-2.5 rounded-xl bg-white/[0.03] border border-white/5">
+                      <div>
+                        <span class="font-mono text-[10px] uppercase px-1.5 py-0.5 rounded bg-white/10 text-slate-300 mr-1.5">${escapeHtml(item.phase)}</span>
+                        <span class="text-slate-200">${escapeHtml(item.text)}</span>
+                      </div>
+                      <span class="font-mono text-[10px] text-slate-500 shrink-0">${item.timestamp}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5">
+              <div class="noir-card rounded-3xl p-5 border border-white/10 sticky top-5">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <div>
+                    <h3 class="font-serif text-base font-bold text-white">Master Role Sheet</h3>
+                    <span id="master-shield-status" class="text-[10px] font-mono px-2 py-0.5 rounded-full ${masterRevealed ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40' : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'}">
+                      ${masterRevealed ? 'EXPOSED TO HOST' : 'SHIELDED'}
+                    </span>
+                  </div>
+                  <button
+                    onmousedown="setMasterReveal(true)"
+                    onmouseup="setMasterReveal(false)"
+                    onmouseleave="setMasterReveal(false)"
+                    ontouchstart="setMasterReveal(true)"
+                    ontouchend="setMasterReveal(false)"
+                    class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 active:bg-rose-600 text-white text-xs font-bold select-none transition"
+                  >
+                    👁️ Hold to Peek
+                  </button>
+                </div>
+
+                <div id="master-sheet-grid" class="space-y-2 ${masterRevealed ? 'privacy-unblurred' : 'privacy-blurred'}">
+                  ${state.players.map(p => {
+                    const r = ROLES[p.role];
+                    return `
+                      <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${p.alive ? 'bg-white/[0.03] border-white/10' : 'bg-black/40 border-white/5 opacity-50'}">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                          <div class="w-7 h-7 shrink-0">${r.svg}</div>
+                          <div class="min-w-0">
+                            <div class="text-xs font-bold text-white truncate ${!p.alive ? 'line-through text-slate-400' : ''}">${escapeHtml(p.name)}</div>
+                            <div class="text-[10px] text-slate-400">${p.alive ? 'Alive' : `Out (${p.eliminatedBy || 'Eliminated'})`}</div>
+                          </div>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-lg text-[10px] font-mono border ${r.bgBadge} shrink-0">
+                          ${r.name}
+                        </span>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderNightWizard(alivePlayers) {
+      const { nightStep, nightActions, lastHealedId } = state.game;
+      const aliveCops = alivePlayers.filter(p => p.role === 'cop');
+      const aliveHealer = alivePlayers.find(p => p.role === 'healer');
+      const hasAnyCopsInConfig = state.config.copCount > 0;
+      const hasHealerInConfig = state.config.healer;
+
+      return `
+        <div class="noir-card rounded-3xl p-5 sm:p-6 border border-indigo-500/30 space-y-5">
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="setNightStep(1)" class="p-2.5 rounded-2xl text-xs font-bold border transition ${nightStep === 1 ? 'bg-rose-600/25 border-rose-500 text-white' : 'bg-white/5 border-white/10 text-slate-400'}">
+              1. Mafia Hit
+            </button>
+            <button onclick="setNightStep(2)" class="p-2.5 rounded-2xl text-xs font-bold border transition ${nightStep === 2 ? 'bg-sky-600/25 border-sky-500 text-white' : 'bg-white/5 border-white/10 text-slate-400'}">
+              2. Cop Scan
+            </button>
+            <button onclick="setNightStep(3)" class="p-2.5 rounded-2xl text-xs font-bold border transition ${nightStep === 3 ? 'bg-emerald-600/25 border-emerald-500 text-white' : 'bg-white/5 border-white/10 text-slate-400'}">
+              3. Healer Save
+            </button>
+          </div>
+
+          ${nightStep === 1 ? `
+            <div class="space-y-4">
+              <div class="p-3.5 rounded-2xl bg-rose-950/25 border border-rose-500/30">
+                <div class="text-xs font-bold text-rose-300">🎙️ Moderator Prompt:</div>
+                <p class="text-xs text-slate-200 mt-1">"Everyone close your eyes. Mafia, wake up, look at each other, and silently agree on one victim."</p>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                ${alivePlayers.map(p => {
+                  const selected = nightActions.mafiaTargetId === p.id;
+                  const isMafia = ROLES[p.role].faction === 'mafia';
+                  return `
+                    <button onclick="selectMafiaTarget('${p.id}')" class="p-3 rounded-2xl border text-left transition ${selected ? 'bg-rose-600 border-rose-400 text-white shadow-lg' : 'bg-white/[0.03] hover:bg-white/[0.08] border-white/10 text-slate-200'}">
+                      <div class="text-xs font-bold truncate">${escapeHtml(p.name)}</div>
+                      <div class="text-[10px] opacity-75 mt-0.5">${selected ? '🎯 Marked Target' : isMafia ? 'Syndicate Ally' : 'Select Target'}</div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <div class="flex justify-end">
+                <button onclick="setNightStep(2)" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition">
+                  Next: Cop Investigation →
+                </button>
+              </div>
+            </div>
+          ` : ''}
+
+          ${nightStep === 2 ? `
+            <div class="space-y-4">
+              <div class="p-3.5 rounded-2xl bg-sky-950/25 border border-sky-500/30">
+                <div class="text-xs font-bold text-sky-300">🎙️ Moderator Prompt:</div>
+                <p class="text-xs text-slate-200 mt-1">
+                  ${!hasAnyCopsInConfig
+                    ? 'No Cops are configured in this match. Skip straight to the Healer.'
+                    : aliveCops.length === 0
+                      ? 'All Cops have been eliminated! Pretend to call the Cops for 5 seconds so nobody deduces they are dead, then continue.'
+                      : '"Mafia, sleep. Cop(s), wake up and point to one player you want to investigate."'}
+                </p>
+              </div>
+
+              ${aliveCops.map((cop, cIdx) => {
+                const currentInv = nightActions.copInvestigations.find(i => i.copIndex === cIdx);
+                return `
+                  <div class="p-3.5 rounded-2xl bg-black/40 border border-white/10 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-bold text-sky-300">🛡️ Cop #${cIdx + 1} (${escapeHtml(cop.name)})</span>
+                      ${currentInv ? `
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold ${currentInv.result === 'MAFIA' ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'}">
+                          Signal: ${currentInv.result === 'MAFIA' ? '👎 MAFIA' : '👍 INNOCENT'}
+                        </span>
+                      ` : ''}
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                      ${alivePlayers.filter(p => p.id !== cop.id).map(target => {
+                        const isPicked = currentInv && currentInv.targetId === target.id;
+                        return `
+                          <button onclick="recordCopInvestigation(${cIdx}, '${target.id}')" class="p-2.5 rounded-xl border text-left text-xs transition ${isPicked ? 'bg-sky-600 border-sky-400 text-white font-bold' : 'bg-white/[0.03] hover:bg-white/[0.08] border-white/10 text-slate-300'}">
+                            ${escapeHtml(target.name)}
+                          </button>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+
+              <div class="flex items-center justify-between">
+                <button onclick="setNightStep(1)" class="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-semibold">← Back</button>
+                <button onclick="setNightStep(3)" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+                  Next: Healer Save →
+                </button>
+              </div>
+            </div>
+          ` : ''}
+
+          ${nightStep === 3 ? `
+            <div class="space-y-4">
+              <div class="p-3.5 rounded-2xl bg-emerald-950/25 border border-emerald-500/30">
+                <div class="text-xs font-bold text-emerald-300">🎙️ Moderator Prompt:</div>
+                <p class="text-xs text-slate-200 mt-1">
+                  ${!hasHealerInConfig
+                    ? 'No Healer is in this match. Resolve the night whenever ready.'
+                    : !aliveHealer
+                      ? 'The Healer is eliminated! Fake-call the Healer for 5 seconds to keep their death hidden, then resolve dawn.'
+                      : `"Cops, sleep. Healer (${escapeHtml(aliveHealer.name)}), wake up and point to one player to protect tonight."`}
+                </p>
+              </div>
+
+              ${aliveHealer ? `
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  ${alivePlayers.map(p => {
+                    const selected = nightActions.healerTargetId === p.id;
+                    const blocked = state.config.preventConsecutiveHeal && lastHealedId === p.id;
+                    return `
+                      <button onclick="selectHealerTarget('${p.id}')" ${blocked ? 'disabled' : ''} class="p-3 rounded-2xl border text-left transition ${selected ? 'bg-emerald-600 border-emerald-400 text-white shadow-lg' : blocked ? 'bg-black/30 border-white/5 text-slate-600 cursor-not-allowed' : 'bg-white/[0.03] hover:bg-white/[0.08] border-white/10 text-slate-200'}">
+                        <div class="text-xs font-bold truncate">${escapeHtml(p.name)}</div>
+                        <div class="text-[10px] opacity-75 mt-0.5">${selected ? '⚕️ Protected' : blocked ? 'Healed Last Night' : 'Select Save'}</div>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              ` : ''}
+
+              <div class="flex items-center justify-between pt-2">
+                <button onclick="setNightStep(2)" class="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-semibold">← Back</button>
+                <button onclick="resolveNightPhase()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-rose-600 hover:from-amber-400 hover:to-rose-500 text-white font-serif font-bold text-xs tracking-wider shadow-xl transition">
+                  🌅 Wake City &amp; Resolve Dawn →
+                </button>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderMorningReport() {
+      const report = state.game.morningReport || {
+        type: 'saved',
+        headline: 'A QUIET DAWN',
+        subtext: 'Everyone survived the night.'
+      };
+      const isSaved = report.type === 'saved';
+
+      return `
+        <div class="noir-card rounded-3xl p-6 sm:p-8 border ${isSaved ? 'border-emerald-500/40' : 'border-rose-500/40'} text-center space-y-5">
+          <div class="text-5xl">${isSaved ? '✨' : '💀'}</div>
+          <div>
+            <span class="text-[10px] font-mono uppercase tracking-widest ${isSaved ? 'text-emerald-400' : 'text-rose-400'}">Morning Announcement</span>
+            <h3 class="font-serif text-2xl font-bold text-white mt-1">${escapeHtml(report.headline)}</h3>
+            <p class="text-sm text-slate-300 mt-2 max-w-md mx-auto">${escapeHtml(report.subtext)}</p>
+          </div>
+          <button onclick="enterDayDiscussion()" class="px-6 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-white font-serif font-bold text-sm transition">
+            ☀️ Open Day Discussion &amp; Tribunal →
+          </button>
+        </div>
+      `;
+    }
+
+    function renderDayTribunal(alivePlayers) {
+      const terroristAlive = alivePlayers.find(p => p.role === 'terrorist') && !state.game.terroristUsed;
+      const pct = state.timer.durationSec > 0
+        ? (state.timer.remainingSec / state.timer.durationSec) * 100
+        : 0;
+
+      return `
+        <div class="noir-card rounded-3xl p-5 sm:p-6 border border-amber-500/30 space-y-5">
+          <div class="p-4 rounded-2xl bg-black/40 border border-white/10">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+              <div>
+                <div class="text-[10px] font-mono uppercase tracking-widest text-amber-300">Debate Timer</div>
+                <div id="timer-display-text" class="font-mono text-3xl font-bold text-white">${formatTime(state.timer.remainingSec)}</div>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${!state.timer.running
+                  ? `<button onclick="startTimer()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">▶ Start</button>`
+                  : `<button onclick="stopTimer(); render();" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold">⏸ Pause</button>`
+                }
+                <button onclick="resetTimer(120)" class="px-2.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-mono">2m</button>
+                <button onclick="resetTimer(180)" class="px-2.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-mono">3m</button>
+                <button onclick="resetTimer(300)" class="px-2.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-mono">5m</button>
+              </div>
+            </div>
+            <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+              <div id="timer-progress-bar" class="h-full bg-amber-400 transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+          </div>
+
+          ${terroristAlive ? `
+            <div class="p-3.5 rounded-2xl bg-orange-950/25 border border-orange-500/40 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-bold text-orange-300">💣 Terrorist Ability Available</div>
+                <div class="text-[11px] text-slate-300">If the Terrorist reveals publicly, trigger their blast below.</div>
+              </div>
+              <button onclick="openDetonateModal()" class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold shadow-lg transition">
+                💥 Trigger Detonation
+              </button>
+            </div>
+          ` : ''}
+
+          <div>
+            <div class="text-xs font-bold text-white mb-2.5">⚖️ Town Elimination Vote (Tap player voted out):</div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              ${alivePlayers.map(p => `
+                <button onclick="openVoteOutModal('${p.id}')" class="p-3 rounded-2xl bg-white/[0.04] hover:bg-rose-950/40 border border-white/10 hover:border-rose-500/40 text-left transition flex items-center justify-between">
+                  <span class="text-xs font-bold text-white truncate">${escapeHtml(p.name)}</span>
+                  <span class="text-xs text-rose-400">⚖️</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-white/10 flex justify-end">
+            <button onclick="skipDayVoteToNight()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 text-xs font-semibold transition">
+              No Majority — Skip Vote to Night ${state.game.round + 1} →
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderGameOverCard() {
+      const w = state.game.winner || {
+        faction: 'town',
+        title: 'GAME OVER',
+        subtitle: 'The match has ended.'
+      };
+      const badgeColor =
+        w.faction === 'mafia'
+          ? 'border-rose-500/50 text-rose-400'
+          : w.faction === 'joker'
+            ? 'border-purple-500/50 text-purple-400'
+            : 'border-sky-500/50 text-sky-400';
+
+      return `
+        <div class="noir-card rounded-3xl p-6 sm:p-8 border ${badgeColor} text-center space-y-5">
+          <div class="text-5xl">${w.faction === 'mafia' ? '🎩' : w.faction === 'joker' ? '🃏' : '🛡️'}</div>
+          <div>
+            <span class="text-[10px] font-mono uppercase tracking-widest text-slate-400">Final Verdict</span>
+            <h3 class="font-serif text-2xl sm:text-3xl font-bold text-white mt-1">${escapeHtml(w.title)}</h3>
+            <p class="text-xs sm:text-sm text-slate-300 mt-2 max-w-md mx-auto">${escapeHtml(w.subtitle)}</p>
+          </div>
+          <div class="flex flex-wrap justify-center gap-3 pt-2">
+            <button onclick="setMasterReveal(true)" class="px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/15 text-white text-xs font-bold">
+              👁️ Reveal All Roles
+            </button>
+            <button onclick="state.screen='setup'; saveState(); render();" class="px-6 py-3 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-serif font-bold text-xs tracking-wider">
+              ↺ Play Again
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * 11. OFFLINE PWA SERVICE WORKER REGISTRATION & AUTO-UPDATE
+     *************************************************************************/
+    function registerOfflinePWA() {
+      try {
+        if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+          navigator.serviceWorker.register('./sw.js').then((reg) => {
+            reg.update().catch(() => {});
+          }).catch(() => {});
+          navigator.serviceWorker.addEventListener('controllerchange', () => {
+            if (!window.__swReloaded) {
+              window.__swReloaded = true;
+              window.location.reload();
+            }
+          });
+        }
+      } catch (e) {}
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      registerOfflinePWA();
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const roomParam = params.get('room');
+        if (roomParam) {
+          const cleanRoom = roomParam.trim().toUpperCase();
+          if (state.room.code !== cleanRoom || state.room.isHost) {
+            detachRoomListener();
+            state.playMode = 'liveRoom';
+            state.room = {
+              code: cleanRoom,
+              isHost: false,
+              myPlayerId: null,
+              myPlayerName: state.room.myPlayerName || '',
+              status: 'lobby',
+              syncStatus: 'idle',
+              lastSyncedAt: null
+            };
+            state.screen = 'join';
+          } else {
+            attachRoomListener(cleanRoom);
+            state.screen = state.room.myPlayerId ? 'playerView' : 'join';
+          }
+        } else if (state.playMode === 'liveRoom' && state.room.code) {
+          attachRoomListener(state.room.code);
+        }
+      } catch (e) {}
+      render();
+    });
+  </script>
+</body>
+</html>
